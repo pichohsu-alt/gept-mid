@@ -1,0 +1,2599 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="GEPT中級樂園" />
+  <meta name="theme-color" content="#e0e7ff" />
+  <title>GEPT 中級 4 個月冒險樂園 ✨</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
+      background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 45%, #f5f3ff 100%);
+      min-height: 100vh;
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+    .font-cute { font-family: 'Fredoka', 'Noto Sans TC', sans-serif; }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.98);
+      box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(59, 130, 246, 0.1);
+    }
+    .btn-candy {
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.08);
+    }
+    .btn-candy:hover:not(:disabled) { transform: translateY(-2px) scale(1.02); }
+    .btn-candy:active:not(:disabled) { transform: translateY(2px) scale(0.98); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08); }
+    .stage-active { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(79, 70, 229, 0.25); }
+    .flip-wrap { perspective: 1000px; }
+    .flip-inner {
+      transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-style: preserve-3d;
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    .flip-inner.is-flipped { transform: rotateY(180deg); }
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-back { transform: rotateY(180deg); }
+    @keyframes popIn { 0% { transform: scale(0.85); opacity: 0; } 70% { transform: scale(1.03); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    .animate-pop { animation: popIn 0.28s ease-out forwards; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="pb-24 md:pb-10">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[120] hidden px-5 py-3 rounded-full glass-card border-indigo-300 text-indigo-700 font-bold text-sm flex items-center gap-2 shadow-xl animate-pop">
+    <span id="toast-icon">✨</span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- Student Name & Email Bind Modal -->
+  <div id="email-modal" class="fixed inset-0 z-[115] hidden bg-black/30 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl p-6 max-w-sm w-full animate-pop space-y-4">
+      <div class="text-center">
+        <div class="text-4xl mb-1">📧</div>
+        <h3 class="font-black text-lg text-indigo-800">綁定姓名與 Email</h3>
+        <p class="text-xs text-slate-500 font-medium mt-1">綁定後，金幣點數、學習紀錄與錯題都會專屬保存，換裝置或重開也不會重來！</p>
+      </div>
+      <div id="email-current-status" class="hidden p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700 text-center"></div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-indigo-700 mb-1">姓名 / 暱稱</label>
+          <input id="student-name-input" type="text" placeholder="例如：王小明" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-indigo-200 bg-white text-sm font-bold outline-none focus:border-blue-400">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-indigo-700 mb-1">Email 信箱</label>
+          <input id="email-bind-input" type="email" placeholder="例如：gept.mid@gmail.com" class="w-full px-3.5 py-2.5 rounded-2xl border-2 border-indigo-200 bg-white text-sm font-bold outline-none focus:border-blue-400">
+        </div>
+      </div>
+      <div class="flex gap-2">
+        <button id="btn-unbind-email" type="button" class="hidden px-4 py-2 rounded-2xl bg-slate-100 text-slate-600 font-bold text-xs btn-candy">登出</button>
+        <button id="btn-cancel-email" type="button" class="flex-1 py-2 rounded-2xl bg-slate-100 text-slate-600 font-bold text-sm btn-candy">取消</button>
+        <button id="btn-confirm-email" type="button" class="flex-1 py-2 rounded-2xl bg-gradient-to-r from-indigo-500 to-blue-500 text-white font-bold text-sm btn-candy">綁定並載入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 px-3 pt-3 sm:px-6">
+    <div class="max-w-5xl mx-auto glass-card rounded-3xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-500 flex items-center justify-center text-2xl sm:text-3xl shadow-md text-white font-black">
+          🎓
+          <span id="user-level-badge" class="absolute -bottom-1 -right-1 bg-amber-300 text-xs font-black rounded-full w-5 h-5 flex items-center justify-center border border-white text-indigo-900">1</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-black text-base sm:text-lg text-indigo-800 leading-tight">GEPT 中級 4 個月冒險樂園</h1>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-bold hidden sm:inline">16週衝刺</span>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5 text-xs font-bold text-slate-500">
+            <span id="streak-badge" class="bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">🔥 連續 1 天</span>
+            <span class="hidden sm:inline text-indigo-500">單字來源：GEPT_Intermediate.pdf</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-open-email" type="button" class="flex items-center gap-1 bg-sky-100 hover:bg-sky-200 px-3 py-1.5 rounded-full border-2 border-sky-200 font-bold text-sky-700 text-xs sm:text-sm btn-candy" title="綁定姓名與 Email 保存點數與紀錄">
+          <span>📧</span><span id="email-badge-text">登入 / 綁定</span>
+        </button>
+        <div class="flex items-center gap-1 bg-yellow-100 px-3 py-1.5 rounded-full border-2 border-yellow-200 font-black text-yellow-700 text-sm">
+          <span>🪙</span><span id="stat-coins">0</span> 金幣
+        </div>
+        <button id="btn-speed" class="flex items-center gap-1 bg-indigo-100 hover:bg-indigo-200 px-3 py-1.5 rounded-full border-2 border-indigo-200 font-bold text-indigo-700 text-xs sm:text-sm btn-candy">
+          <span>🔊</span><span id="speed-label">正常</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Desktop Nav -->
+  <nav class="max-w-5xl mx-auto px-3 sm:px-6 mt-4 hidden md:flex items-center gap-2">
+    <button data-tab="home" class="nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy bg-indigo-600 text-white">🏰 今日挑戰</button>
+    <button data-tab="library" class="nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy bg-white text-indigo-700">📚 故事書庫</button>
+    <button data-tab="plan" class="nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy bg-white text-indigo-700">🗺️ 4個月計畫</button>
+    <button data-tab="resources" class="nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy bg-white text-indigo-700">🌐 免費資源庫</button>
+    <button data-tab="rewards" class="nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy bg-white text-indigo-700">🎁 金幣兌換</button>
+    <button data-tab="backup" class="nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy bg-white text-indigo-700">💾 備份還原</button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 mt-4">
+
+    <!-- TAB: HOME -->
+    <section id="tab-home" class="space-y-4">
+      <div class="glass-card rounded-3xl p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="font-black text-indigo-800 flex items-center gap-2 text-base sm:text-lg">
+            <span>📅</span> 選擇衝刺主題（依主題分類記憶更輕鬆）
+          </h2>
+          <span class="text-xs font-bold bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full">含學術字彙 L1–L10 標記</span>
+        </div>
+        <div id="unit-tabs" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <div class="glass-card rounded-3xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 id="current-unit-title" class="font-black text-lg sm:text-xl text-indigo-700">主題 1：學術與思考</h3>
+            <p id="current-unit-subtitle" class="text-xs sm:text-sm text-slate-500 font-medium">點擊下方關卡開始練習中級必考字彙與句型！</p>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-bold text-indigo-600">單字熟悉：<span id="unit-prog-text">0/0</span></span>
+            <div class="w-36 sm:w-44 h-3 bg-indigo-100 rounded-full overflow-hidden mt-1 border border-indigo-200">
+              <div id="unit-prog-bar" class="h-full bg-gradient-to-r from-indigo-500 to-blue-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
+          <button data-stage="vocab" class="stage-btn p-3 sm:p-4 rounded-2xl border-2 text-left btn-candy bg-blue-50 border-blue-200">
+            <div class="text-2xl sm:text-3xl">📘</div>
+            <div class="font-black text-blue-800 mt-1 text-sm sm:text-base">單字魔法屋</div>
+            <div class="text-[11px] text-blue-600 font-medium">翻卡・測驗</div>
+          </button>
+          <button data-stage="grammar" class="stage-btn p-3 sm:p-4 rounded-2xl border-2 text-left btn-candy bg-indigo-50 border-indigo-200">
+            <div class="text-2xl sm:text-3xl">✍️</div>
+            <div class="font-black text-indigo-800 mt-1 text-sm sm:text-base">中級文法挑戰</div>
+            <div class="text-[11px] text-indigo-600 font-medium">句型・時態・分詞</div>
+          </button>
+          <button data-stage="reading" class="stage-btn p-3 sm:p-4 rounded-2xl border-2 text-left btn-candy bg-emerald-50 border-emerald-200">
+            <div class="text-2xl sm:text-3xl">📰</div>
+            <div class="font-black text-emerald-800 mt-1 text-sm sm:text-base">閱讀挑戰</div>
+            <div class="text-[11px] text-emerald-600 font-medium">Linguapress / Test-English</div>
+          </button>
+          <button data-stage="listening" class="stage-btn p-3 sm:p-4 rounded-2xl border-2 text-left btn-candy bg-cyan-50 border-cyan-200">
+            <div class="text-2xl sm:text-3xl">🎧</div>
+            <div class="font-black text-cyan-800 mt-1 text-sm sm:text-base">聽力挑戰</div>
+            <div class="text-[11px] text-cyan-600 font-medium">Test-English B1 聽力</div>
+          </button>
+          <button data-stage="review" class="stage-btn p-3 sm:p-4 rounded-2xl border-2 text-left btn-candy bg-amber-50 border-amber-200">
+            <div class="text-2xl sm:text-3xl">👾</div>
+            <div class="font-black text-amber-800 mt-1 text-sm sm:text-base">錯題小怪獸</div>
+            <div class="text-[11px] text-amber-600 font-medium">復仇複習・清空</div>
+          </button>
+        </div>
+
+        <div id="stage-content" class="pt-4 border-t-2 border-dashed border-indigo-100"></div>
+      </div>
+
+      <!-- 當週書櫃學習區 -->
+      <div id="home-library-card" class="glass-card rounded-3xl p-4 sm:p-6 border-2 border-amber-200 bg-gradient-to-br from-amber-50/80 via-white to-rose-50/60">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="font-black text-base sm:text-lg text-amber-800 flex items-center gap-2">
+              <span>📚</span> 當週書櫃學習
+              <span id="home-lib-badge" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700">槽位 0/2</span>
+            </h3>
+            <p class="text-xs text-slate-600 font-medium mt-0.5">從故事書庫匯入的單字會自動分成七天（週一～週日），完成後可切換至下週書櫃！</p>
+          </div>
+          <button id="btn-home-goto-lib" type="button" class="px-3.5 py-1.5 rounded-full bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold btn-candy">📂 管理書櫃 (最多2本)</button>
+        </div>
+        <div id="home-lib-body" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB: STORY LIBRARY (課外書 PDF 與音檔匯入區) -->
+    <section id="tab-library" class="hidden space-y-5">
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-black text-xl text-indigo-800 flex items-center gap-2">
+              <span>📚</span> 故事書庫（課外書 PDF 與音檔匯入區）
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+              可匯入英文小說、分級讀本等 <b>PDF 課外書</b> 與 <b>MP3/M4A 音檔</b>，系統會自動建立資料夾保存於本機，隨時開啟閱讀與聆聽！
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="https://drive.google.com/drive/folders/14ThpHRrEVUC8omW08ayuxxegD1Tp5MXw?usp=drive_link" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm btn-candy flex items-center gap-1.5">
+              <span>☁️</span> 連接雲端書櫃
+            </a>
+            <button id="btn-toggle-import" type="button" class="px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm btn-candy">
+              + 匯入新課外書
+            </button>
+          </div>
+        </div>
+
+        <div id="import-panel" class="mb-5 p-4 rounded-2xl bg-indigo-50/80 border-2 border-dashed border-indigo-200 space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-pink-700 mb-1">1. 選擇 PDF 課外書（可多選）</label>
+              <div class="flex gap-1.5">
+                <label class="flex-1 text-center py-2 px-2 rounded-xl bg-pink-100 hover:bg-pink-200 text-pink-700 border border-pink-200 text-xs font-bold cursor-pointer btn-candy">
+                  💻 電腦
+                  <input id="library-pdf-input" type="file" multiple accept=".pdf,application/pdf" class="hidden">
+                </label>
+                <button id="btn-cloud-pdf" type="button" class="flex-1 text-center py-2 px-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-700 border border-sky-200 text-xs font-bold btn-candy">
+                  ☁️ 雲端 PDF
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-cyan-700 mb-1">2. 選擇 MP3/M4A 音檔（可多選）</label>
+              <div class="flex gap-1.5">
+                <label class="flex-1 text-center py-2 px-2 rounded-xl bg-cyan-100 hover:bg-cyan-200 text-cyan-700 border border-cyan-200 text-xs font-bold cursor-pointer btn-candy">
+                  💻 電腦
+                  <input id="library-audio-input" type="file" multiple accept="audio/*" class="hidden">
+                </label>
+                <button id="btn-cloud-audio" type="button" class="flex-1 text-center py-2 px-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-700 border border-sky-200 text-xs font-bold btn-candy">
+                  ☁️ 雲端音檔
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-indigo-700 mb-1">3. 指定書櫃資料夾名稱（可留空）</label>
+              <input id="library-folder-override" type="text" placeholder="留空＝自動以檔名命名" class="w-full px-3 py-2 rounded-xl border border-indigo-200 bg-white text-xs sm:text-sm outline-none focus:border-indigo-400">
+            </div>
+          </div>
+
+          <!-- 雲端檔案列表容器（點選雲端 PDF 或 雲端音檔時展開） -->
+          <div id="cloud-files-panel" class="hidden p-3 rounded-xl bg-white border-2 border-sky-200 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-black text-sky-800 mr-1">📁 雲端清單：</span>
+                <button type="button" data-cfilter="all" class="cloud-filter-btn px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500 text-white">全部</button>
+                <button type="button" data-cfilter="pdf" class="cloud-filter-btn px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">📄 只看 PDF</button>
+                <button type="button" data-cfilter="audio" class="cloud-filter-btn px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">🎧 只看音檔</button>
+              </div>
+              <button id="btn-close-cloud-panel" type="button" class="text-[11px] font-bold text-slate-400 hover:text-slate-600">收起</button>
+            </div>
+            <div id="cloud-files-list" class="max-h-56 overflow-y-auto space-y-1.5 text-xs"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <span id="cloud-selected-summary" class="text-[11px] font-bold text-sky-700">目前尚未勾選任何雲端檔案</span>
+              <button id="btn-import-selected-cloud" type="button" class="px-4 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold btn-candy">⬇️ 一鍵匯入勾選的檔案</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="import-preview-text" class="text-xs font-bold text-indigo-600">尚未選擇檔案（可只選 PDF、只選音檔，或兩者一起匯入到同一資料夾）</span>
+            <div class="flex gap-2">
+              <button id="btn-cancel-import" type="button" class="px-4 py-1.5 rounded-xl bg-white text-slate-500 border border-slate-200 text-xs font-bold">收起</button>
+              <button id="btn-confirm-import" type="button" class="px-5 py-1.5 rounded-xl bg-pink-500 hover:bg-pink-600 text-white text-xs font-bold btn-candy">✨ 匯入到同一資料夾</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="library-folders" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+        <!-- 我的單字書 -->
+        <div id="wordbook-panel" class="mt-5 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-rose-50/80 to-amber-50/80 border-2 border-rose-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-black text-rose-700 text-base sm:text-lg flex items-center gap-2">
+                <span>📒</span> 我的單字書
+                <span id="wordbook-count" class="text-xs font-black px-2.5 py-0.5 rounded-full bg-white text-rose-600 border border-rose-200">0 個單字</span>
+              </h3>
+              <p class="text-xs text-slate-500 font-medium">從故事書庫辨識匯入的英檢單字會保存在這裡，並自動分配到首頁的「當週書櫃學習（七天）」！</p>
+            </div>
+            <button id="btn-toggle-wordbook" type="button" class="px-3.5 py-1.5 rounded-full bg-white text-rose-600 text-xs font-bold border border-rose-200 btn-candy">展開／收起</button>
+          </div>
+          <div id="wordbook-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+
+      <div id="library-viewer" class="hidden glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed border-indigo-100 pb-3">
+          <div>
+            <h3 id="viewer-folder-title" class="font-black text-lg text-indigo-800">📁 書櫃資料夾</h3>
+            <p class="text-xs text-slate-500 font-bold mt-0.5">點擊下方檔案即可播放音檔或開啟 PDF 閱讀</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-viewer-done" type="button" class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-xs btn-candy">✅ 讀完領獎勵 (+2🪙)</button>
+            <button id="btn-close-viewer" type="button" class="px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 font-bold text-xs">關閉</button>
+          </div>
+        </div>
+        <div id="viewer-audio-list" class="space-y-2.5"></div>
+        <div id="viewer-pdf-list" class="space-y-3"></div>
+        <div id="viewer-gept-scanner" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB: 4-MONTH PLAN -->
+    <section id="tab-plan" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <h2 class="font-black text-xl text-indigo-800 mb-1">🗺️ GEPT 中級 4 個月（16 週）衝刺地圖</h2>
+        <p class="text-xs sm:text-sm text-slate-500 font-medium mb-4">每天 40–60 分鐘：單字 20 分 ＋ 文法/閱讀 20 分 ＋ 聽力 15 分，穩穩拿下中級證書！</p>
+        <div id="plan-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- TAB: FREE RESOURCES -->
+    <section id="tab-resources" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <h2 class="font-black text-xl text-indigo-800 mb-1">🌐 網路免費 GEPT 中級學習資源</h2>
+        <p class="text-xs sm:text-sm text-slate-500 font-medium mb-4">精選全球免費、無廣告干擾的聽力、閱讀、文法與官方模擬試題資源：</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <a href="https://www.gept.org.tw/" target="_blank" rel="noopener" class="p-4 rounded-2xl bg-indigo-50 border-2 border-indigo-100 hover:border-indigo-400 transition block">
+            <div class="font-black text-indigo-800">🏛️ LTTC 全民英檢官方網站</div>
+            <p class="text-xs text-slate-600 mt-1">免費下載中級初試／複試官方模擬試題、考前須知與參考字表。</p>
+          </a>
+          <a href="https://www.bbc.co.uk/learningenglish/" target="_blank" rel="noopener" class="p-4 rounded-2xl bg-blue-50 border-2 border-blue-100 hover:border-blue-400 transition block">
+            <div class="font-black text-blue-800">🎧 BBC Learning English</div>
+            <p class="text-xs text-slate-600 mt-1">推薦「6 Minute English」單元，長度與難度完美符合 GEPT 中級聽力！</p>
+          </a>
+          <a href="https://learningenglish.voanews.com/" target="_blank" rel="noopener" class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-100 hover:border-emerald-400 transition block">
+            <div class="font-black text-emerald-800">📰 VOA Learning English</div>
+            <p class="text-xs text-slate-600 mt-1">中慢速美式新聞閱讀＋音檔，培養中級閱讀長篇文章的抓重點能力。</p>
+          </a>
+          <a href="https://learnenglish.britishcouncil.org/" target="_blank" rel="noopener" class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-100 hover:border-purple-400 transition block">
+            <div class="font-black text-purple-800">📚 British Council LearnEnglish</div>
+            <p class="text-xs text-slate-600 mt-1">提供 B1/B2 級別（對應中級）的免費文法講解、閱讀與聽力測驗。</p>
+          </a>
+          <a href="https://dictionary.cambridge.org/zht/" target="_blank" rel="noopener" class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-100 hover:border-amber-400 transition block">
+            <div class="font-black text-amber-800">📖 劍橋英漢雙解詞典</div>
+            <p class="text-xs text-slate-600 mt-1">查中級單字搭配詞（Collocations）與英美發音的最佳免費字典。</p>
+          </a>
+          <a href="https://tw.voicetube.com/" target="_blank" rel="noopener" class="p-4 rounded-2xl bg-rose-50 border-2 border-rose-100 hover:border-rose-400 transition block">
+            <div class="font-black text-rose-800">🎬 VoiceTube 看影片學英文</div>
+            <p class="text-xs text-slate-600 mt-1">篩選「中級」影片搭配中英雙字幕，練習真實情境聽力與口說語調。</p>
+          </a>
+          <a href="https://test-english.com/" target="_blank" rel="noopener" class="p-4 rounded-2xl bg-cyan-50 border-2 border-cyan-100 hover:border-cyan-400 transition block">
+            <div class="font-black text-cyan-800">📝 Test-English 分級線上測驗</div>
+            <p class="text-xs text-slate-600 mt-1">LTTC 推薦！提供 A1–B2 文法、聽力、閱讀線上測驗與詳細解析。</p>
+          </a>
+          <a href="https://linguapress.com/inter.htm" target="_blank" rel="noopener" class="p-4 rounded-2xl bg-teal-50 border-2 border-teal-100 hover:border-teal-400 transition block">
+            <div class="font-black text-teal-800">📰 Linguapress 中級閱讀</div>
+            <p class="text-xs text-slate-600 mt-1">LTTC 推薦！多元主題中級閱讀文本，附單字釋義與問題討論。</p>
+          </a>
+          <a href="https://www.englishclub.com/writing/" target="_blank" rel="noopener" class="p-4 rounded-2xl bg-orange-50 border-2 border-orange-100 hover:border-orange-400 transition block">
+            <div class="font-black text-orange-800">✍️ EnglishClub 寫作與文法</div>
+            <p class="text-xs text-slate-600 mt-1">LTTC 推薦！完整英文寫作技巧、常見錯誤與分類線上練習。</p>
+          </a>
+          <a href="https://english-practice.net/" target="_blank" rel="noopener" class="p-4 rounded-2xl bg-lime-50 border-2 border-lime-100 hover:border-lime-400 transition block">
+            <div class="font-black text-lime-800">🎯 English Practice (A1–B2)</div>
+            <p class="text-xs text-slate-600 mt-1">LTTC 推薦！依 CEFR 分級的聽說讀寫與字彙自主學習題庫。</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: REWARDS -->
+    <section id="tab-rewards" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-black text-xl text-indigo-800">🎁 金幣兌換獎勵</h2>
+          <span class="font-black text-amber-600 bg-amber-100 px-3 py-1 rounded-full text-sm">持有：<span id="shop-coins">0</span> 🪙</span>
+        </div>
+        <div id="reward-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB: BACKUP -->
+    <section id="tab-backup" class="hidden space-y-4">
+      <div class="glass-card rounded-3xl p-5 sm:p-6">
+        <h3 class="font-black text-lg text-slate-900 mb-1">資料備份與跨裝置還原</h3>
+        <p class="text-xs sm:text-sm text-slate-500 font-medium mb-4">學習進度、金幣與錯題紀錄會自動保存在當前瀏覽器，也可透過 JSON 檔手動轉移到手機或 iPad。</p>
+        <div class="flex flex-wrap gap-3">
+          <button id="btn-export-json" type="button" class="flex items-center gap-2 py-2.5 px-5 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-bold btn-candy text-sm">
+            <span>↓</span> 匯出備份 (JSON)
+          </button>
+          <label class="flex items-center gap-2 py-2.5 px-5 rounded-full bg-white hover:bg-slate-50 text-slate-800 border-2 border-slate-800 font-bold btn-candy text-sm cursor-pointer">
+            <span>↑</span> 匯入還原
+            <input id="input-import-json" type="file" accept=".json,application/json" class="hidden">
+          </label>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Nav -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 px-3 pb-3">
+    <div class="glass-card rounded-3xl flex justify-around py-2 px-1">
+      <button data-tab="home" class="nav-m-btn flex flex-col items-center px-2 py-1 text-indigo-600 font-bold text-[11px]"><span class="text-lg">🏰</span>挑戰</button>
+      <button data-tab="library" class="nav-m-btn flex flex-col items-center px-2 py-1 text-slate-500 font-bold text-[11px]"><span class="text-lg">📚</span>書庫</button>
+      <button data-tab="plan" class="nav-m-btn flex flex-col items-center px-2 py-1 text-slate-500 font-bold text-[11px]"><span class="text-lg">🗺️</span>計畫</button>
+      <button data-tab="resources" class="nav-m-btn flex flex-col items-center px-2 py-1 text-slate-500 font-bold text-[11px]"><span class="text-lg">🌐</span>資源</button>
+      <button data-tab="rewards" class="nav-m-btn flex flex-col items-center px-2 py-1 text-slate-500 font-bold text-[11px]"><span class="text-lg">🎁</span>兌換</button>
+      <button data-tab="backup" class="nav-m-btn flex flex-col items-center px-2 py-1 text-slate-500 font-bold text-[11px]"><span class="text-lg">💾</span>備份</button>
+    </div>
+  </nav>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // 精選自使用者上傳的 GEPT_Intermediate.pdf 核心中級與學術字彙，改為「主題分類」
+  const INTERMEDIATE_UNITS = {
+    t_academic: {
+      label: '🎓 學術與思考',
+      title: '主題 1：學術研究、邏輯與思考',
+      subtitle: '中級閱讀與聽力高頻學術字彙（GEPT_Intermediate.pdf）',
+      vocab: [
+        { en: 'abstract', pos: 'adj./n.', zh: '抽象的；摘要', lv: '中級 L6' },
+        { en: 'academic', pos: 'adj.', zh: '學術的、學業的', lv: '中級 L5' },
+        { en: 'accurate', pos: 'adj.', zh: '正確的、精準的', lv: '中級 L6' },
+        { en: 'acquire', pos: 'v.', zh: '獲得、購得', lv: '中級 L2' },
+        { en: 'apparent', pos: 'adj.', zh: '顯然的、明顯的', lv: '中級 L4' },
+        { en: 'approach', pos: 'n./v.', zh: '方法；接近、著手處理', lv: '中級 L1' },
+        { en: 'aspect', pos: 'n.', zh: '方面、層面', lv: '中級 L2' },
+        { en: 'clarify', pos: 'v.', zh: '闡明、澄清', lv: '中級 L8' },
+        { en: 'complex', pos: 'adj.', zh: '複雜的、難懂的', lv: '中級 L2' },
+        { en: 'concentrate', pos: 'v.', zh: '專心、集中', lv: '中級 L4' },
+        { en: 'concept', pos: 'n.', zh: '概念', lv: '中級 L1' },
+        { en: 'conclude', pos: 'v.', zh: '作出結論、結束', lv: '中級 L2' },
+        { en: 'context', pos: 'n.', zh: '語境、上下文', lv: '中級 L1' },
+        { en: 'demonstrate', pos: 'v.', zh: '證明、示範', lv: '中級 L3' },
+        { en: 'formula', pos: 'n.', zh: '公式、方程式', lv: '中級 L1' },
+        { en: 'fundamental', pos: 'adj.', zh: '根本的、基礎的', lv: '中級 L5' },
+        { en: 'identify', pos: 'v.', zh: '確認、認出', lv: '中級 L1' },
+        { en: 'imply', pos: 'v.', zh: '暗指、意味', lv: '中級 L3' },
+        { en: 'infer', pos: 'v.', zh: '推論', lv: '中級 L7' },
+        { en: 'institute', pos: 'n.', zh: '學院、協會', lv: '中級 L2' },
+        { en: 'intelligence', pos: 'n.', zh: '智慧、情報', lv: '中級 L6' },
+        { en: 'intermediate', pos: 'adj.', zh: '中級的、中間的', lv: '中級 L9' },
+        { en: 'interpret', pos: 'v.', zh: '詮釋、理解', lv: '中級 L1' },
+        { en: 'obvious', pos: 'adj.', zh: '明顯的', lv: '中級 L4' },
+        { en: 'research', pos: 'n./v.', zh: '研究、調查', lv: '中級 L1' },
+        { en: 'reveal', pos: 'v.', zh: '顯示、透露', lv: '中級 L6' },
+        { en: 'significant', pos: 'adj.', zh: '顯著的、重大的', lv: '中級 L1' },
+        { en: 'summary', pos: 'n.', zh: '概要、總結', lv: '中級 L4' },
+        { en: 'survey', pos: 'n./v.', zh: '(民意)調查；審視', lv: '中級 L2' },
+        { en: 'theory', pos: 'n.', zh: '學說、理論', lv: '中級 L1' }
+      ],
+      grammar: [
+        { q: 'The research revealed a ___ increase in online learning.', options: ['significant', 'temporary', 'reluctant'], ans: 'significant', hint: 'a significant increase = 顯著的增加' },
+        { q: 'The new system will ___ students to access materials easily.', options: ['enable', 'abandon', 'accuse'], ans: 'enable', hint: 'enable sb to V = 使某人能夠做某事' },
+        { q: 'Please choose an ___ time for the meeting.', options: ['appropriate', 'annual', 'absolute'], ans: 'appropriate', hint: '合適的時間 = appropriate time' }
+      ],
+      readingTitle: 'Preparing for GEPT Intermediate',
+      story: 'Acquiring strong academic vocabulary is essential for passing the GEPT Intermediate exam. By adopting an effective approach and maintaining a positive attitude, students can accomplish their goals within four months. Adequate daily practice helps learners adapt to complex reading passages and accurate listening comprehension.',
+      questions: [
+        { q: 'What is essential for passing the GEPT Intermediate exam according to the passage?', options: ['Acquiring strong academic vocabulary', 'Skipping daily practice', 'Memorizing only one word a week'], ans: 'Acquiring strong academic vocabulary' },
+        { q: 'How long does the study plan take?', options: ['Two weeks', 'Four months', 'One year'], ans: 'Four months' }
+      ]
+    },
+    t_society: {
+      label: '🏛️ 社會與商業',
+      title: '主題 2：社會制度、商業與職場',
+      subtitle: '中級新聞與商務情境常用字彙（GEPT_Intermediate.pdf）',
+      vocab: [
+        { en: 'administration', pos: 'n.', zh: '管理、行政部門', lv: '中級 L5' },
+        { en: 'annual', pos: 'adj.', zh: '每年的、一年一次的', lv: '中級 L4' },
+        { en: 'assign', pos: 'v.', zh: '指派、分配', lv: '中級 L6' },
+        { en: 'authority', pos: 'n.', zh: '權力、官方', lv: '中級 L1' },
+        { en: 'benefit', pos: 'n./v.', zh: '利益、好處；使受惠', lv: '中級 L1' },
+        { en: 'beneficial', pos: 'adj.', zh: '有利的、有助的', lv: '中級 L1' },
+        { en: 'colleague', pos: 'n.', zh: '同事', lv: '中級 L10' },
+        { en: 'commit', pos: 'v.', zh: '承諾、致力於；犯(錯)', lv: '中級 L4' },
+        { en: 'community', pos: 'n.', zh: '社區、團體', lv: '中級 L2' },
+        { en: 'conference', pos: 'n.', zh: '會議、研討會', lv: '中級 L4' },
+        { en: 'contemporary', pos: 'adj.', zh: '當代的、同時期的', lv: '中級 L8' },
+        { en: 'contribute', pos: 'v.', zh: '貢獻、捐款、投稿', lv: '中級 L3' },
+        { en: 'cooperate', pos: 'v.', zh: '合作、配合', lv: '中級 L6' },
+        { en: 'economic', pos: 'adj.', zh: '經濟的', lv: '中級 L1' },
+        { en: 'finance', pos: 'n./v.', zh: '金融、財政；資助', lv: '中級 L1' },
+        { en: 'foundation', pos: 'n.', zh: '基礎、基金會', lv: '中級 L7' },
+        { en: 'global', pos: 'adj.', zh: '全球的', lv: '中級 L7' },
+        { en: 'guarantee', pos: 'v./n.', zh: '保證、擔保', lv: '中級 L7' },
+        { en: 'implement', pos: 'v.', zh: '實施、執行', lv: '中級 L4' },
+        { en: 'invest', pos: 'v.', zh: '投資、投入時間', lv: '中級 L2' },
+        { en: 'issue', pos: 'n./v.', zh: '議題、問題；發行', lv: '中級 L1' },
+        { en: 'participant', pos: 'n.', zh: '參與者', lv: '中級 L2' },
+        { en: 'register', pos: 'v./n.', zh: '註冊、登記', lv: '中級 L3' },
+        { en: 'regulate', pos: 'v.', zh: '規範、調節', lv: '中級 L2' },
+        { en: 'resource', pos: 'n.', zh: '資源', lv: '中級 L2' },
+        { en: 'restrict', pos: 'v.', zh: '限制、束縛', lv: '中級 L2' },
+        { en: 'schedule', pos: 'n./v.', zh: '行程表、時刻表；安排', lv: '中級 L8' },
+        { en: 'strategy', pos: 'n.', zh: '策略、戰略', lv: '中級 L2' },
+        { en: 'widespread', pos: 'adj.', zh: '普遍的、廣泛的', lv: '中級 L8' }
+      ],
+      grammar: [
+        { q: 'Regular exercise is very ___ to your health.', options: ['beneficial', 'abnormal', 'absent'], ans: 'beneficial', hint: 'be beneficial to = 對…有益處' },
+        { q: 'The team consists ___ five experienced colleagues.', options: ['of', 'in', 'at'], ans: 'of', hint: 'consist of = 由…組成。' },
+        { q: 'We need a clear ___ to resolve this difficult problem.', options: ['strategy', 'summary', 'survey'], ans: 'strategy', hint: '解決問題需要清晰的「策略」。' }
+      ],
+      readingTitle: 'Teamwork in Modern Communities',
+      story: 'In contemporary society, people often face complex challenges that require everyone to cooperate. When colleagues communicate clearly and concentrate on shared concepts, they can demonstrate remarkable progress and contribute to the community.',
+      questions: [
+        { q: 'What helps colleagues make remarkable progress?', options: ['Communicating clearly and concentrating on shared concepts', 'Working completely alone', 'Ignoring challenges'], ans: 'Communicating clearly and concentrating on shared concepts' }
+      ]
+    },
+    t_tech_env: {
+      label: '🌍 科技與環境',
+      title: '主題 3：科技、結構與環境變化',
+      subtitle: '中級科普、環保與變化類字彙（GEPT_Intermediate.pdf）',
+      vocab: [
+        { en: 'absorb', pos: 'v.', zh: '吸收、併入', lv: '中級' },
+        { en: 'access', pos: 'n./v.', zh: '通道、進入權利；存取', lv: '中級 L4' },
+        { en: 'accommodate', pos: 'v.', zh: '容納、提供住宿', lv: '中級 L9' },
+        { en: 'adapt', pos: 'v.', zh: '(使)適應、改編', lv: '中級 L7' },
+        { en: 'alternative', pos: 'n./adj.', zh: '可替代的選擇', lv: '中級 L3' },
+        { en: 'assemble', pos: 'v.', zh: '集合、聚集；組裝', lv: '中級 L10' },
+        { en: 'capacity', pos: 'n.', zh: '容量、辦事能力', lv: '中級 L5' },
+        { en: 'circumstance', pos: 'n.', zh: '條件、狀況、環境', lv: '中級 L3' },
+        { en: 'collapse', pos: 'v./n.', zh: '倒塌、崩潰', lv: '中級 L10' },
+        { en: 'consist', pos: 'v.', zh: '在於、由…組成', lv: '中級 L1' },
+        { en: 'constant', pos: 'adj.', zh: '連續不斷的、固定的', lv: '中級 L3' },
+        { en: 'construct', pos: 'v.', zh: '建造、組成', lv: '中級 L2' },
+        { en: 'consume', pos: 'v.', zh: '消耗、花費、吃喝', lv: '中級 L2' },
+        { en: 'decline', pos: 'v.', zh: '減少、衰退；婉拒', lv: '中級 L5' },
+        { en: 'feature', pos: 'n./v.', zh: '特色；以…為特色', lv: '中級 L2' },
+        { en: 'flexible', pos: 'adj.', zh: '有彈性的', lv: '中級 L6' },
+        { en: 'impact', pos: 'n./v.', zh: '衝擊；對…產生影響', lv: '中級 L2' },
+        { en: 'inevitable', pos: 'adj.', zh: '不可避免的', lv: '中級 L8' },
+        { en: 'locate', pos: 'v.', zh: '位於、確定位置', lv: '中級 L3' },
+        { en: 'radical', pos: 'adj.', zh: '徹底的、激進的', lv: '中級 L8' },
+        { en: 'recover', pos: 'v.', zh: '恢復、康復', lv: '中級 L6' },
+        { en: 'release', pos: 'v./n.', zh: '釋放、發行', lv: '中級 L7' },
+        { en: 'restore', pos: 'v.', zh: '恢復、復原', lv: '中級 L8' },
+        { en: 'route', pos: 'n.', zh: '路線', lv: '中級 L9' },
+        { en: 'structure', pos: 'n.', zh: '結構、建築物', lv: '中級 L1' },
+        { en: 'sufficient', pos: 'adj.', zh: '充足的、足夠的', lv: '中級 L3' },
+        { en: 'survival', pos: 'n.', zh: '生存、存活', lv: '中級 L7' },
+        { en: 'temporary', pos: 'adj.', zh: '暫時的', lv: '中級 L9' },
+        { en: 'transform', pos: 'v.', zh: '改變、改造', lv: '中級 L6' }
+      ],
+      grammar: [
+        { q: 'Technology has a huge ___ on global communication.', options: ['impact', 'formula', 'foundation'], ans: 'impact', hint: 'have an impact on = 對…產生影響' },
+        { q: '___ the heavy rain, the outdoor concert continued.', options: ['Despite', 'Although', 'Because'], ans: 'Despite', hint: 'Despite 後面接名詞片語（the heavy rain）。' }
+      ],
+      readingTitle: 'Investing in Global Skills',
+      story: 'Investing time in language learning guarantees long-term benefits. A flexible study schedule helps participants stay motivated and maintain steady progress while preparing for intermediate exams.',
+      questions: [
+        { q: 'What helps participants stay motivated?', options: ['A flexible study schedule', 'Ignoring grammar', 'Sleeping in class'], ans: 'A flexible study schedule' }
+      ]
+    },
+    t_life_action: {
+      label: '🧭 生活與行動',
+      title: '主題 4：日常互動、態度與行動',
+      subtitle: '中級對話、敘事與人物態度字彙（GEPT_Intermediate.pdf）',
+      vocab: [
+        { en: 'abandon', pos: 'v./n.', zh: '拋棄、捨棄、中止；放縱', lv: '中級 L8' },
+        { en: 'abnormal', pos: 'adj.', zh: '不正常的', lv: '中級 L2' },
+        { en: 'aboard', pos: 'prep./adv.', zh: '在(交通工具)上', lv: '中級' },
+        { en: 'absence', pos: 'n.', zh: '缺席、不在場', lv: '中級' },
+        { en: 'absolute', pos: 'adj.', zh: '完全的、絕對的', lv: '中級' },
+        { en: 'accompany', pos: 'v.', zh: '陪同、伴隨', lv: '中級 L8' },
+        { en: 'accomplish', pos: 'v.', zh: '完成、實現', lv: '中級' },
+        { en: 'adequate', pos: 'adj.', zh: '足夠的、合格的', lv: '中級 L4' },
+        { en: 'appropriate', pos: 'adj.', zh: '合適的、恰當的', lv: '中級 L2' },
+        { en: 'assist', pos: 'v.', zh: '協助、援助', lv: '中級 L2' },
+        { en: 'attitude', pos: 'n.', zh: '態度', lv: '中級 L4' },
+        { en: 'capable', pos: 'adj.', zh: '有能力的', lv: '中級 L6' },
+        { en: 'cease', pos: 'v.', zh: '停止、結束', lv: '中級 L9' },
+        { en: 'challenge', pos: 'n./v.', zh: '挑戰', lv: '中級 L5' },
+        { en: 'conduct', pos: 'v./n.', zh: '執行、引導；行為舉止', lv: '中級 L2' },
+        { en: 'consequence', pos: 'n.', zh: '結果、後果', lv: '中級 L2' },
+        { en: 'convince', pos: 'v.', zh: '使相信、說服', lv: '中級 L10' },
+        { en: 'despite', pos: 'prep.', zh: '儘管', lv: '中級 L4' },
+        { en: 'furthermore', pos: 'adv.', zh: '而且、此外', lv: '中級 L6' },
+        { en: 'initial', pos: 'adj.', zh: '起初的', lv: '中級 L3' },
+        { en: 'interact', pos: 'v.', zh: '互動', lv: '中級 L3' },
+        { en: 'involve', pos: 'v.', zh: '牽涉、包含', lv: '中級 L1' },
+        { en: 'maintain', pos: 'v.', zh: '維持、保養', lv: '中級 L2' },
+        { en: 'motivate', pos: 'v.', zh: '激發、給…動機', lv: '中級 L6' },
+        { en: 'obtain', pos: 'v.', zh: '獲得', lv: '中級 L2' },
+        { en: 'react', pos: 'v.', zh: '反應', lv: '中級 L3' },
+        { en: 'reluctant', pos: 'adj.', zh: '不情願的', lv: '中級 L10' },
+        { en: 'rely', pos: 'v.', zh: '仰賴、信賴', lv: '中級 L3' },
+        { en: 'remove', pos: 'v.', zh: '去除、脫去', lv: '中級 L3' },
+        { en: 'resolve', pos: 'v.', zh: '解決、決心', lv: '中級 L4' },
+        { en: 'respond', pos: 'v.', zh: '回應、回答', lv: '中級 L1' },
+        { en: 'retain', pos: 'v.', zh: '保留、留住', lv: '中級 L4' }
+      ],
+      grammar: [
+        { q: 'To improve quickly, you should ___ at least 40 minutes every day.', options: ['invest', 'infer', 'imply'], ans: 'invest', hint: 'invest time = 投入時間' },
+        { q: 'She was ___ to leave her hometown because she loved her friends there.', options: ['reluctant', 'adequate', 'initial'], ans: 'reluctant', hint: 'reluctant to V = 不情願做某事' }
+      ],
+      readingTitle: 'Final Sprint Strategy',
+      story: 'During the final month, review your summary notes and rely on reliable free online resources. Having a clear schedule and sufficient rest will transform your confidence and bring significant results on exam day.',
+      questions: [
+        { q: 'What will transform your confidence on exam day?', options: ['A clear schedule and sufficient rest', 'Staying up all night', 'Forgetting to register'], ans: 'A clear schedule and sufficient rest' }
+      ]
+    },
+    lttc_w1_2: {
+      label: 'LTTC: 單字群與擴充',
+      title: 'LTTC 學習單 1–2：單字群與單字擴充法',
+      subtitle: '收錄自 1.Worksheet_GroupingWords & 2.Worksheet_VocabExpansion',
+      vocab: [
+        { en: 'symptom', pos: 'n.', zh: '症狀', lv: 'WS1' },
+        { en: 'ache', pos: 'n./v.', zh: '疼痛', lv: 'WS1' },
+        { en: 'chill', pos: 'n./v.', zh: '寒意、發冷', lv: 'WS1' },
+        { en: 'choke', pos: 'v.', zh: '哽咽、嗆到', lv: 'WS1' },
+        { en: 'dizzy', pos: 'adj.', zh: '頭暈的', lv: 'WS1' },
+        { en: 'faint', pos: 'v./adj.', zh: '昏倒；微弱的', lv: 'WS1' },
+        { en: 'infection', pos: 'n.', zh: '感染、傳染病', lv: 'WS1' },
+        { en: 'pill', pos: 'n.', zh: '藥丸', lv: 'WS1' },
+        { en: 'sneeze', pos: 'v./n.', zh: '打噴嚏', lv: 'WS1' },
+        { en: 'surgery', pos: 'n.', zh: '外科手術', lv: 'WS1' },
+        { en: 'prescription', pos: 'n.', zh: '處方箋', lv: 'WS1' },
+        { en: 'allergic', pos: 'adj.', zh: '過敏的', lv: 'WS1' },
+        { en: 'infectious', pos: 'adj.', zh: '會傳染的', lv: 'WS1' },
+        { en: 'ensure', pos: 'v.', zh: '確保 (make certain)', lv: 'WS2' },
+        { en: 'smoothly', pos: 'adv.', zh: '順利地 (well)', lv: 'WS2' },
+        { en: 'obedient', pos: 'adj.', zh: '順從的、乖巧的', lv: 'WS2' },
+        { en: 'harm', pos: 'n./v.', zh: '傷害、損害', lv: 'WS2' },
+        { en: 'apparently', pos: 'adv.', zh: '顯然地', lv: 'WS2' },
+        { en: 'proper', pos: 'adj.', zh: '適當的 (appropriate)', lv: 'WS2' },
+        { en: 'signal', pos: 'v./n.', zh: '發信號、表示 (indicate)', lv: 'WS2' },
+        { en: 'procedure', pos: 'n.', zh: '程序、步驟', lv: 'WS2' },
+        { en: 'consume', pos: 'v.', zh: '消耗、吃喝', lv: 'WS2' },
+        { en: 'nourished', pos: 'adj.', zh: '有營養的', lv: 'WS2' }
+      ],
+      grammar: [
+        { q: 'Jenny underwent ___ to repair a broken bone in her right foot last week.', options: ['surgery', 'symptom', 'infection'], ans: 'surgery', hint: 'undergo surgery = 動手術。' },
+        { q: 'Cut the sandwich into smaller pieces so that children do not ___ on them.', options: ['choke', 'sneeze', 'faint'], ans: 'choke', hint: 'choke on = 被…嗆到/噎到。' },
+        { q: 'This powerful medicine will ___ that you get a good night’s sleep.', options: ['ensure', 'harm', 'signal'], ans: 'ensure', hint: 'ensure = 確保、保證。' },
+        { q: 'John did not get the visa because he did not follow the ___ correctly.', options: ['procedure', 'ingredient', 'mixture'], ans: 'procedure', hint: 'follow the procedure = 依照程序。' }
+      ],
+      readingTitle: 'Kuai Kuai: Taiwan’s Good Luck Snack (WS2)',
+      story: 'A snack called Kuai Kuai has become very popular in Taiwan. Workers place green bags of the coconut-flavored puff corn next to or on top of computers, ATMs, and even satellites in the hope that the snack will ensure that the machines run smoothly. Because green means "go," while yellow and red are colors that signal alarm, only green bags are used on machines.',
+      questions: [
+        { q: 'What does "ensure" mean in the passage?', options: ['Make certain', 'Stop working', 'Change color'], ans: 'Make certain' },
+        { q: 'Why are ONLY green bags of Kuai Kuai placed on machines?', options: ['Because green means "go"', 'Because they taste better', 'Because yellow bags are expensive'], ans: 'Because green means "go"' }
+      ]
+    },
+    lttc_w3_4: {
+      label: 'LTTC: 分詞與助動詞',
+      title: 'LTTC 學習單 3–4：分詞構句與片語助動詞',
+      subtitle: '收錄自 3.Worksheet_ParticipleClauses & 4.Worksheet_ModalVerbs',
+      vocab: [
+        { en: 'overlook', pos: 'v.', zh: '忽略；俯瞰', lv: 'WS3' },
+        { en: 'surrender', pos: 'v./n.', zh: '投降、放棄', lv: 'WS3' },
+        { en: 'unconscious', pos: 'adj.', zh: '失去知覺的、昏迷的', lv: 'WS3' },
+        { en: 'mentor', pos: 'n.', zh: '導師、指導者', lv: 'WS3' },
+        { en: 'separate', pos: 'v./adj.', zh: '分開、分離', lv: 'WS3' },
+        { en: 'had better', pos: 'phr.', zh: '最好 (表建議，固定用法)', lv: 'WS4' },
+        { en: 'be supposed to', pos: 'phr.', zh: '應該 (依規定/期望)', lv: 'WS4' },
+        { en: 'ought to', pos: 'phr.', zh: '應該 (表義務)', lv: 'WS4' },
+        { en: 'used to', pos: 'phr.', zh: '以往、過去習慣', lv: 'WS4' },
+        { en: 'would rather', pos: 'phr.', zh: '寧可 (表偏好)', lv: 'WS4' },
+        { en: 'would like to', pos: 'phr.', zh: '想要 (表偏好)', lv: 'WS4' },
+        { en: 'injure', pos: 'v.', zh: '傷害、使受傷', lv: 'WS4' },
+        { en: 'crane', pos: 'n.', zh: '鶴；起重機', lv: 'WS4' },
+        { en: 'attached', pos: 'adj.', zh: '依附的、有感情的', lv: 'WS4' }
+      ],
+      grammar: [
+        { q: '___ at the stadium, I found that the concert had begun.', options: ['Arriving', 'Arrived', 'Arrive'], ans: 'Arriving', hint: '主動動作「當我抵達時」，改為現在分詞 Arriving。' },
+        { q: 'Not ___ where her home is, Dory wanders the ocean all day.', options: ['knowing', 'knew', 'known'], ans: 'knowing', hint: '否定分詞構句：Not + V-ing。' },
+        { q: 'The cat jumped down from the tree, ___ in the firefighter’s arms.', options: ['landing', 'landed', 'to land'], ans: 'landing', hint: '省略 and 後改為主動分詞 landing。' },
+        { q: 'Mike ___ arrive on time for the meeting.', options: ['had better', 'has better', 'have better'], ans: 'had better', hint: 'had better 為固定用法，不可改成 has/have better。' },
+        { q: 'Cranes are ___ live in the wild.', options: ['supposed to', 'used to', 'would rather'], ans: 'supposed to', hint: 'be supposed to = 應該。' }
+      ],
+      readingTitle: 'Amy’s Terrible Morning (WS3)',
+      story: 'Awakened by her dog barking, Amy got up to start another day. Hurrying to get dressed, she did not notice her shirt was inside out. Tripping over her dog, she fell and broke her eyeglasses. Being newly bought, the milk bottle was full. Not knowing that fact, Amy dropped the bottle on the floor. After mopping up the milk, Amy left for work, forgetting her purse in the kitchen.',
+      questions: [
+        { q: 'Why did Amy drop the milk bottle?', options: ['Because it was full and heavier than she expected', 'Because her dog broke it', 'Because she threw it away'], ans: 'Because it was full and heavier than she expected' },
+        { q: 'What did Amy forget in the kitchen?', options: ['Her purse', 'Her shoes', 'Her phone'], ans: 'Her purse' }
+      ]
+    },
+    lttc_w5_7: {
+      label: 'LTTC: 閱讀與轉折詞',
+      title: 'LTTC 學習單 5–7：推論、轉折詞與略讀掃讀',
+      subtitle: '收錄自 5.ReadingDetectives, 6.TransitionWords, 7.Skimming_Scanning',
+      vocab: [
+        { en: 'initially', pos: 'adv.', zh: '起初、最初', lv: 'WS6' },
+        { en: 'subsequently', pos: 'adv.', zh: '隨後、接著', lv: 'WS6' },
+        { en: 'meanwhile', pos: 'adv.', zh: '同時', lv: 'WS6' },
+        { en: 'eventually', pos: 'adv.', zh: '最終、最後', lv: 'WS6' },
+        { en: 'consequently', pos: 'adv.', zh: '因此、結果', lv: 'WS6' },
+        { en: 'therefore', pos: 'adv.', zh: '因此', lv: 'WS6' },
+        { en: 'moreover', pos: 'adv.', zh: '而且、此外', lv: 'WS6' },
+        { en: 'on top of that', pos: 'phr.', zh: '除此之外、更糟的是', lv: 'WS6' },
+        { en: 'on the contrary', pos: 'phr.', zh: '相反地', lv: 'WS6' },
+        { en: 'in contrast', pos: 'phr.', zh: '相較之下', lv: 'WS6' },
+        { en: 'imply', pos: 'v.', zh: '暗示、意指', lv: 'WS5' },
+        { en: 'relieved', pos: 'adj.', zh: '鬆一口氣的', lv: 'WS5' },
+        { en: 'skim', pos: 'v.', zh: '略讀 (抓主旨)', lv: 'WS7' },
+        { en: 'scan', pos: 'v.', zh: '掃讀 (找關鍵細節)', lv: 'WS7' }
+      ],
+      grammar: [
+        { q: 'We missed the last bus home. ___, I lost my phone.', options: ['On top of that', 'In contrast', 'Because'], ans: 'On top of that', hint: '補充更糟的情況用 On top of that。' },
+        { q: 'Working as a butcher, Joseph is often taken to be a meat eater. ___, he is actually a vegan.', options: ['On the contrary', 'Therefore', 'As a result'], ans: 'On the contrary', hint: '前後語意相反，用 On the contrary。' },
+        { q: 'Uncle George broke his back; ___, he spent the rest of his life in a wheelchair.', options: ['consequently', 'because', 'since'], ans: 'consequently', hint: '引出結果，且前方有分號逗號，用 consequently。' }
+      ],
+      readingTitle: 'Local Orchestra Looking for Musicians (WS7)',
+      story: 'The Baker City Community Orchestra is looking for new players for the rest of their concerts this year. If you are at least 18 years old, and play a wind, brass, or string instrument, we need you! Interviews will be held on Sunday, June 30th from 10 A.M. to 2 P.M. at the Baker Cultural Center.',
+      questions: [
+        { q: 'What is the main purpose of the news article? (Skimming)', options: ['To announce job openings', 'To promote a live performance', 'To hire new composers'], ans: 'To announce job openings' },
+        { q: 'Which type of musician is NOT needed? (Scanning)', options: ['Drums / percussion', 'Flute (wind)', 'Violin (string)'], ans: 'Drums / percussion' }
+      ]
+    },
+    lttc_w8_10: {
+      label: 'LTTC: 聽力秘技 1–3',
+      title: 'LTTC 學習單 8–10：連音、易混淆字與聽力策略',
+      subtitle: '收錄自 8–10.Worksheet_ListeningTips_1~3',
+      vocab: [
+        { en: 'lawn', pos: 'n.', zh: '草坪 (vs. loan 貸款)', lv: 'WS8' },
+        { en: 'loan', pos: 'n.', zh: '貸款 (vs. lawn 草坪)', lv: 'WS8' },
+        { en: 'adapt', pos: 'v.', zh: '適應 (vs. adopt 領養)', lv: 'WS8' },
+        { en: 'adopt', pos: 'v.', zh: '領養 (vs. adapt 適應)', lv: 'WS8' },
+        { en: 'arose', pos: 'v.', zh: '出現/發生 (vs. arouse)', lv: 'WS8' },
+        { en: 'arouse', pos: 'v.', zh: '引起 (vs. arose)', lv: 'WS8' },
+        { en: 'assure', pos: 'v.', zh: '使安心 (vs. insure 投保)', lv: 'WS8' },
+        { en: 'insure', pos: 'v.', zh: '投保保險 (vs. assure)', lv: 'WS8' },
+        { en: 'custom', pos: 'n.', zh: '習俗 (vs. costume 服裝)', lv: 'WS8' },
+        { en: 'costume', pos: 'n.', zh: '服裝 (vs. custom 習俗)', lv: 'WS8' },
+        { en: 'resist', pos: 'v.', zh: '抗拒 (vs. restrict 限制)', lv: 'WS8' },
+        { en: 'restrict', pos: 'v.', zh: '限制 (vs. resist 抗拒)', lv: 'WS8' }
+      ],
+      grammar: [
+        { q: '「別自責了」的英文慣用語是？', options: ["Don't beat yourself up.", "Keep falling down.", "I messed up tonight."], ans: "Don't beat yourself up.", hint: 'beat oneself up = 自責。' },
+        { q: '在聽力測驗中，看到題目四個選項都是地點 (department store, supermarket...)，我們應該先？', options: ['預測問題可能問「對話發生的地點」', '放棄不聽', '只背最後一個字'], ans: '預測問題可能問「對話發生的地點」', hint: '策略 1：預測內容 (Predicting content)。' },
+        { q: '聽力聽到「long lines at the cashier. It’s going to take us ages to check out.」，表示？', options: ['結帳大排長龍，可能建議換一家店', '這家店打對折', '商店已經關門了'], ans: '結帳大排長龍，可能建議換一家店', hint: '策略 2：掌握主旨關鍵句 (Listening for the gist)。' }
+      ],
+      readingTitle: 'Listening Tips: 5W1H & Connected Speech',
+      story: 'When listening to English, pay attention to connected speech such as "give up" and sound changes like "start". Use the 5W1H method (Who, Where, What, When, Why, How) to organize key details and listen for content words to catch the gist of a conversation.',
+      questions: [
+        { q: 'Which words are usually the "content words" (keywords) in listening?', options: ['Nouns, verbs, adjectives, and adverbs', 'Only articles like "a" and "the"', 'Only punctuation marks'], ans: 'Nouns, verbs, adjectives, and adverbs' }
+      ]
+    },
+    lttc_w11_12: {
+      label: 'LTTC: 聽力4與聽讀整合',
+      title: 'LTTC 學習單 11–12：推論、標示語與聽讀整合',
+      subtitle: '收錄自 11.Worksheet_ListeningTips_4 & 12.Worksheet_Integrating_LR',
+      vocab: [
+        { en: 'cyclist', pos: 'n.', zh: '自行車選手', lv: 'WS11' },
+        { en: 'tailor', pos: 'n.', zh: '裁縫師', lv: 'WS11' },
+        { en: 'waist', pos: 'n.', zh: '腰部、腰圍', lv: 'WS11' },
+        { en: 'signpost', pos: 'n.', zh: '標示語、路標', lv: 'WS11' },
+        { en: 'crisis', pos: 'n.', zh: '危機', lv: 'WS11' },
+        { en: 'address', pos: 'v.', zh: '處理、應對(問題)', lv: 'WS11' },
+        { en: 'shuttle', pos: 'n.', zh: '接駁車、班車', lv: 'WS11' },
+        { en: 'destination', pos: 'n.', zh: '目的地', lv: 'WS12' },
+        { en: 'depart', pos: 'v.', zh: '出發、起飛', lv: 'WS12' },
+        { en: 'delay', pos: 'v./n.', zh: '延遲、延誤', lv: 'WS12' },
+        { en: 'last call', pos: 'phr.', zh: '最後登機廣播', lv: 'WS12' },
+        { en: 'difference', pos: 'n.', zh: '差距、差異', lv: 'WS12' }
+      ],
+      grammar: [
+        { q: '對話提到 "These are my husband’s wool trousers. The waist is too small."，可推論對方職業是？', options: ['A tailor (裁縫師)', 'A carpenter (木匠)', 'A plumber (水管工)'], ans: 'A tailor (裁縫師)', hint: '修改褲子腰圍要找裁縫師。' },
+        { q: '聽力中出現 "In summary / In conclusion"，這個標示語的功能是？', options: ['統整重點或提出結論', '介紹新主題', '表達反對意見'], ans: '統整重點或提出結論', hint: 'Signpost 用來提示演講結尾。' },
+        { q: '機場廣播說 "this is the last call for flight 1316 to Paris"，意思是？', options: ['飛往巴黎的 1316 班機最後登機廣播', '班機已經取消', '請乘客領取行李'], ans: '飛往巴黎的 1316 班機最後登機廣播', hint: 'last call = 最後登機廣播。' }
+      ],
+      readingTitle: 'Listening Signposts & Flight Schedule (WS11–12)',
+      story: 'The world is facing an environmental crisis that affects every living thing. We can turn off the lights, avoid using the air conditioner, and take part in recycling projects to cut down the energy we consume. On the other hand, at the airport, please check the flight schedule: Flight 1316 to Paris departs at 8:15 A.M. from Gate A2, Flight 1457 to London departs at 8:35 A.M. from Gate B1, and Flight 5823 to New York departs at 10:50 A.M. from Gate C3.',
+      questions: [
+        { q: 'Which three actions help cut down energy consumption?', options: ['Turning off lights, avoiding AC, and recycling', 'Driving more cars', 'Leaving the lights on all day'], ans: 'Turning off lights, avoiding AC, and recycling' },
+        { q: 'Which gate does Flight 1316 to Paris depart from?', options: ['Gate A2', 'Gate B1', 'Gate C3'], ans: 'Gate A2' }
+      ]
+    }
+  };
+  // 從內建 GEPT_Intermediate 單元 + GEPT_Intermediate_2.pdf 擴充字庫建立比對字典
+  const GEPT_PDF_DICT = {
+    abandon:{zh:'拋棄、捨棄',level:'中級 L8'},abnormal:{zh:'不正常的',level:'中級 L2'},aboard:{zh:'在(交通工具)上',level:'中級'},
+    absence:{zh:'缺席、不在場',level:'中級'},absolute:{zh:'絕對的',level:'中級'},absorb:{zh:'吸收、併入',level:'中級'},
+    abstract:{zh:'抽象的；摘要',level:'中級 L6'},abuse:{zh:'濫用、虐待',level:'中級'},academic:{zh:'學術的',level:'中級'},
+    academy:{zh:'學院、學會',level:'中級 L5'},accent:{zh:'口音、腔調',level:'中級'},acceptable:{zh:'可接受的',level:'中級'},
+    acceptance:{zh:'接受、認可',level:'中級'},access:{zh:'通道、存取',level:'中級 L4'},accidental:{zh:'意外的',level:'中級'},
+    accommodate:{zh:'容納',level:'中級 L9'},accommodation:{zh:'住宿',level:'中級'},accompany:{zh:'陪同、伴隨',level:'中級 L8'},
+    accomplish:{zh:'完成',level:'中級'},account:{zh:'帳戶、敘述',level:'中級'},accurate:{zh:'精準的',level:'中級 L6'},
+    accuse:{zh:'指控',level:'中級'},ache:{zh:'疼痛',level:'中級'},achieve:{zh:'達到、實現',level:'初級 L2'},
+    achievement:{zh:'成就',level:'中級'},acquire:{zh:'獲得',level:'中級 L2'},action:{zh:'行動',level:'初級'},
+    active:{zh:'活躍的',level:'初級'},actual:{zh:'實際的',level:'初級'},actually:{zh:'實際上',level:'初級'},
+    adapt:{zh:'適應、改編',level:'中級 L7'},additional:{zh:'額外的',level:'中級'},address:{zh:'地址；處理',level:'中級'},
+    adequate:{zh:'足夠的',level:'中級 L4'},adjust:{zh:'調整、適應',level:'中級'},admire:{zh:'欽佩、欣賞',level:'初級'},
+    admit:{zh:'承認；准許',level:'初級'},adopt:{zh:'領養、採納',level:'初級'},adult:{zh:'成年人',level:'初級 L7'},
+    advance:{zh:'前進、發展',level:'初級'},advanced:{zh:'先進的',level:'中級'},advantage:{zh:'優點、優勢',level:'初級'},
+    adventure:{zh:'冒險、奇遇',level:'初級'},advertise:{zh:'登廣告',level:'中級'},advice:{zh:'建議',level:'初級'},
+    advise:{zh:'建議、忠告',level:'初級'},affair:{zh:'事務、事件',level:'初級'},affect:{zh:'影響',level:'初級 L2'},
+    affection:{zh:'喜愛',level:'中級'},afford:{zh:'買得起、承擔',level:'中級'},afraid:{zh:'害怕的',level:'初級'},
+    against:{zh:'反對、迎著',level:'初級'},agency:{zh:'代理機構',level:'中級'},agent:{zh:'代理人',level:'中級'},
+    aggressive:{zh:'好鬥的、積極的',level:'中級'},agreement:{zh:'協議、同意',level:'中級'},ahead:{zh:'在前面',level:'初級'},
+    aid:{zh:'幫助、援助',level:'初級'},aim:{zh:'目標、瞄準',level:'初級'},alarm:{zh:'警報、鬧鐘',level:'初級'},
+    alert:{zh:'警覺的；警報',level:'中級'},alike:{zh:'相似的',level:'初級'},alive:{zh:'活著的',level:'初級'},
+    alley:{zh:'小街、小巷',level:'中級'},allow:{zh:'准許',level:'初級'},almost:{zh:'幾乎',level:'初級'},
+    alone:{zh:'單獨的',level:'初級'},aloud:{zh:'大聲地',level:'初級'},alternative:{zh:'可替代的',level:'中級 L3'},
+    amaze:{zh:'使驚奇',level:'中級'},ambition:{zh:'野心',level:'中級'},ambitious:{zh:'有野心的',level:'中級'},
+    ambulance:{zh:'救護車',level:'初級'},among:{zh:'在…之中',level:'初級'},amount:{zh:'數量',level:'初級'},
+    amuse:{zh:'逗樂、娛樂',level:'中級'},analysis:{zh:'分析',level:'中級'},analyze:{zh:'分析',level:'中級'},
+    ancestor:{zh:'祖先',level:'中級'},ancient:{zh:'古老的',level:'初級'},anger:{zh:'憤怒',level:'初級'},
+    angle:{zh:'角度、觀點',level:'中級'},animal:{zh:'動物',level:'初級'},announce:{zh:'宣布',level:'中級'},
+    annoy:{zh:'使惱怒',level:'中級'},annual:{zh:'每年的',level:'中級 L4'},anxiety:{zh:'焦慮',level:'中級'},
+    anxious:{zh:'焦慮的',level:'中級'},apart:{zh:'分隔、分離',level:'中級'},apologize:{zh:'道歉',level:'初級'},
+    apology:{zh:'道歉',level:'中級'},apparent:{zh:'顯然的',level:'中級 L4'},appeal:{zh:'呼籲、吸引力',level:'中級'},
+    appear:{zh:'出現',level:'初級'},appearance:{zh:'外貌、出現',level:'初級'},applaud:{zh:'鼓掌',level:'中級'},
+    apply:{zh:'申請、應用',level:'初級'},appoint:{zh:'任命、安排',level:'中級'},appointment:{zh:'預約、約會',level:'中級'},
+    appreciate:{zh:'欣賞、感激',level:'初級 L8'},approach:{zh:'方法；接近',level:'中級 L1'},appropriate:{zh:'合適的',level:'中級 L2'},
+    approve:{zh:'贊成、批准',level:'中級'},area:{zh:'地區、範圍',level:'初級 L1'},argue:{zh:'爭吵、爭論',level:'初級'},
+    argument:{zh:'爭吵、論點',level:'中級'},arise:{zh:'發生、引起',level:'中級'},arrange:{zh:'安排、籌劃',level:'初級'},
+    arrest:{zh:'逮捕',level:'初級'},arrive:{zh:'到達',level:'初級'},article:{zh:'文章',level:'初級'},
+    artificial:{zh:'人造的',level:'中級'},ashamed:{zh:'羞愧的',level:'中級'},aside:{zh:'在旁邊',level:'中級'},
+    asleep:{zh:'睡著的',level:'初級'},aspect:{zh:'方面、層面',level:'中級 L2'},assist:{zh:'協助、援助',level:'中級 L2'},
+    assistant:{zh:'助理',level:'初級'},associate:{zh:'聯想；同事',level:'中級'},assume:{zh:'假定、假設',level:'初級 L1'},
+    assure:{zh:'向…保證',level:'中級 L9'},astonish:{zh:'使吃驚',level:'中級'},atmosphere:{zh:'大氣、氣氛',level:'中級'},
+    attach:{zh:'裝上、依附',level:'中級 L6'},attack:{zh:'攻擊',level:'初級'},attempt:{zh:'嘗試、企圖',level:'中級'},
+    attend:{zh:'出席、參加',level:'初級'},attention:{zh:'注意力',level:'初級'},attitude:{zh:'態度',level:'中級 L4'},
+    attract:{zh:'吸引',level:'中級'},attractive:{zh:'吸引人的',level:'中級'},audience:{zh:'觀眾、聽眾',level:'初級'},
+    author:{zh:'作者',level:'中級 L6'},authority:{zh:'權力、官方',level:'中級 L1'},available:{zh:'有空的、可獲得的',level:'初級 L1'},
+    average:{zh:'平均的',level:'中級'},avoid:{zh:'避免',level:'初級'},await:{zh:'等待',level:'中級'},
+    awake:{zh:'醒著',level:'中級'},award:{zh:'獎、獎勵',level:'中級 L5'},aware:{zh:'意識到的',level:'初級'},
+    awful:{zh:'糟糕的',level:'中級'},awkward:{zh:'尷尬的',level:'中級'},
+    background:{zh:'背景',level:'中級'},baggage:{zh:'行李',level:'中級'},balance:{zh:'平衡',level:'中級'},
+    ban:{zh:'禁止；禁令',level:'中級'},bandage:{zh:'繃帶',level:'中級'},bankrupt:{zh:'破產的',level:'中級'},
+    barely:{zh:'僅、幾乎沒有',level:'中級'},bargain:{zh:'特價品；討價還價',level:'中級'},bark:{zh:'吠叫、樹皮',level:'初級'},
+    barn:{zh:'穀倉',level:'中級'},barrier:{zh:'屏障、障礙物',level:'中級'},basement:{zh:'地下室',level:'中級'},
+    basis:{zh:'基礎、根據',level:'初級'},battle:{zh:'戰爭、鬥爭',level:'中級'},beak:{zh:'鳥喙',level:'中級'},
+    beam:{zh:'光線；微笑',level:'中級'},beast:{zh:'野獸',level:'中級'},beat:{zh:'打敗、敲打',level:'初級'},
+    behavior:{zh:'行為、舉止',level:'中級'},belief:{zh:'信念、信仰',level:'初級'},believe:{zh:'相信',level:'初級'},
+    belong:{zh:'屬於',level:'初級'},beneath:{zh:'在…下面',level:'中級'},beneficial:{zh:'有利的',level:'中級 L1'},
+    benefit:{zh:'利益、好處',level:'中級 L1'},beyond:{zh:'超出',level:'初級'},blame:{zh:'責備',level:'初級'},
+    blanket:{zh:'毛毯',level:'初級'},bleed:{zh:'流血',level:'中級'},blend:{zh:'混合',level:'中級'},
+    blind:{zh:'失明的',level:'初級'},blink:{zh:'眨眼',level:'中級'},block:{zh:'街區、阻擋',level:'初級'},
+    blood:{zh:'血液',level:'初級'},bold:{zh:'大膽的',level:'中級'},bond:{zh:'聯繫、關係',level:'中級 L6'},
+    border:{zh:'邊界',level:'中級'},borrow:{zh:'借入',level:'初級'},bother:{zh:'打擾',level:'初級'},
+    bottom:{zh:'底部',level:'初級'},bounce:{zh:'彈起',level:'中級'},branch:{zh:'樹枝、分支',level:'初級'},
+    brave:{zh:'勇敢的',level:'初級'},bravery:{zh:'勇敢',level:'中級'},breath:{zh:'呼吸',level:'初級'},
+    breathe:{zh:'呼吸',level:'初級'},breeze:{zh:'微風',level:'中級'},bridge:{zh:'橋樑',level:'初級'},
+    brief:{zh:'簡短的',level:'初級 L6'},bright:{zh:'明亮的、聰明的',level:'初級'},brilliant:{zh:'絕妙的',level:'中級'},
+    broad:{zh:'寬廣的',level:'初級'},broadcast:{zh:'廣播',level:'初級'},brush:{zh:'刷子；刷',level:'初級'},
+    burden:{zh:'負荷、重擔',level:'中級'},burglar:{zh:'竊賊',level:'中級'},bury:{zh:'埋葬',level:'中級'},
+    cabin:{zh:'小木屋',level:'中級'},cabinet:{zh:'櫥櫃',level:'初級'},calculate:{zh:'計算',level:'中級'},
+    calm:{zh:'冷靜的',level:'初級'},campaign:{zh:'活動、運動',level:'中級'},cancel:{zh:'取消',level:'初級'},
+    candidate:{zh:'候選人',level:'初級'},capable:{zh:'有能力的',level:'中級 L6'},capacity:{zh:'容量、能力',level:'中級 L5'},
+    capture:{zh:'捕獲；拍攝',level:'中級'},career:{zh:'職業、生涯',level:'初級'},careful:{zh:'小心的',level:'初級'},
+    careless:{zh:'粗心的',level:'初級'},carry:{zh:'搬運、攜帶',level:'初級'},carve:{zh:'雕刻',level:'中級'},
+    case:{zh:'案件、案例；箱子',level:'初級'},castle:{zh:'城堡',level:'初級'},casual:{zh:'休閒的',level:'中級'},
+    catch:{zh:'接住、捕捉',level:'初級'},cause:{zh:'導致；原因',level:'初級'},cave:{zh:'洞穴',level:'中級'},
+    cease:{zh:'停止、結束',level:'中級 L9'},celebrate:{zh:'慶祝',level:'初級'},certain:{zh:'確定的',level:'初級'},
+    certificate:{zh:'證書、文憑',level:'中級'},chain:{zh:'鍊條、一系列',level:'中級'},challenge:{zh:'挑戰',level:'中級 L5'},
+    champion:{zh:'冠軍',level:'中級'},chance:{zh:'機會',level:'初級'},chapter:{zh:'章節',level:'初級 L2'},
+    character:{zh:'角色、個性',level:'初級'},charge:{zh:'收費、指控',level:'初級'},charity:{zh:'慈善',level:'中級'},
+    charm:{zh:'魅力',level:'中級'},chase:{zh:'追趕、追捕',level:'初級'},cheat:{zh:'欺騙、作弊',level:'初級'},
+    check:{zh:'檢查、核對',level:'初級'},cheer:{zh:'歡呼',level:'初級'},cheerful:{zh:'快樂的',level:'中級'},
+    chemical:{zh:'化學的',level:'初級 L7'},cherish:{zh:'珍惜',level:'中級'},chief:{zh:'首要的；首領',level:'初級'},
+    chill:{zh:'寒意',level:'中級'},choice:{zh:'選擇',level:'初級'},choke:{zh:'哽咽、嗆到',level:'中級'},
+    choose:{zh:'選擇',level:'初級'},chore:{zh:'日常事務',level:'中級'},circle:{zh:'圓形、盤旋',level:'初級'},
+    circumstance:{zh:'狀況、環境',level:'中級 L3'},citizen:{zh:'公民、居民',level:'初級'},claim:{zh:'聲稱、認領',level:'初級'},
+    clarify:{zh:'闡明、澄清',level:'中級 L8'},clash:{zh:'衝突',level:'中級'},classic:{zh:'經典的',level:'初級 L7'},
+    classify:{zh:'分類',level:'中級'},claw:{zh:'爪、螯',level:'中級'},clear:{zh:'清楚的',level:'初級'},
+    clever:{zh:'聰明的',level:'初級'},client:{zh:'客戶',level:'中級'},cliff:{zh:'懸崖、峭壁',level:'中級'},
+    climate:{zh:'氣候',level:'初級'},climb:{zh:'攀爬',level:'初級'},closet:{zh:'衣櫥',level:'初級'},
+    clue:{zh:'線索',level:'中級'},clumsy:{zh:'笨拙的',level:'中級'},coach:{zh:'教練',level:'初級'},
+    coast:{zh:'海岸',level:'初級'},code:{zh:'密碼、代碼',level:'中級 L4'},coincidence:{zh:'巧合',level:'中級'},
+    collapse:{zh:'倒塌、崩潰',level:'中級 L10'},colleague:{zh:'同事',level:'中級 L10'},collect:{zh:'收集',level:'初級'},
+    combine:{zh:'結合',level:'中級'},comfort:{zh:'安慰；舒服',level:'中級'},comfortable:{zh:'舒適的',level:'初級'},
+    command:{zh:'命令、指揮',level:'初級'},comment:{zh:'評論',level:'初級 L3'},commercial:{zh:'商業的',level:'中級'},
+    commit:{zh:'犯(罪)、承諾',level:'中級 L4'},committee:{zh:'委員會',level:'中級'},common:{zh:'常見的',level:'初級'},
+    communicate:{zh:'溝通',level:'中級 L4'},community:{zh:'社區、團體',level:'中級 L2'},companion:{zh:'同伴',level:'中級'},
+    compare:{zh:'比較',level:'初級'},compete:{zh:'競爭、比賽',level:'中級'},complain:{zh:'抱怨',level:'初級'},
+    complete:{zh:'完成；完整的',level:'初級'},complex:{zh:'複雜的',level:'中級 L2'},conceal:{zh:'隱藏、掩飾',level:'中級'},
+    concentrate:{zh:'專心、集中',level:'中級 L4'},concept:{zh:'概念',level:'中級 L1'},concern:{zh:'擔心、關心',level:'初級'},
+    conclude:{zh:'作出結論',level:'中級 L2'},conclusion:{zh:'結論',level:'中級'},condition:{zh:'狀況、條件',level:'中級'},
+    conduct:{zh:'執行、行為',level:'中級 L2'},conference:{zh:'會議',level:'中級 L4'},confess:{zh:'承認、坦白',level:'中級'},
+    confidence:{zh:'信心',level:'中級'},confident:{zh:'自信的',level:'初級'},confine:{zh:'限制、監禁',level:'中級 L9'},
+    confirm:{zh:'確認',level:'初級 L7'},conflict:{zh:'衝突',level:'初級 L5'},confront:{zh:'面臨、對抗',level:'中級'},
+    confuse:{zh:'使困惑',level:'初級'},connect:{zh:'連接',level:'中級'},conscience:{zh:'良心',level:'中級'},
+    conscious:{zh:'意識到的',level:'中級'},consequence:{zh:'結果、後果',level:'中級 L2'},consider:{zh:'考慮',level:'初級'},
+    consist:{zh:'由…組成',level:'中級 L1'},constant:{zh:'持續的',level:'中級 L3'},construct:{zh:'建造',level:'中級 L2'},
+    consult:{zh:'諮詢',level:'中級 L5'},consume:{zh:'消耗、吃喝',level:'中級 L2'},contact:{zh:'聯繫',level:'初級 L5'},
+    contain:{zh:'包含',level:'初級'},contemporary:{zh:'當代的',level:'中級 L8'},content:{zh:'滿意的；內容',level:'中級'},
+    contest:{zh:'比賽',level:'中級'},context:{zh:'上下文、語境',level:'中級 L1'},continue:{zh:'繼續',level:'初級'},
+    contract:{zh:'合約',level:'初級 L1'},contrary:{zh:'相反的',level:'中級 L7'},contrast:{zh:'對比',level:'中級 L4'},
+    contribute:{zh:'貢獻',level:'中級 L3'},control:{zh:'控制',level:'初級'},convenient:{zh:'方便的',level:'初級'},
+    conversation:{zh:'對話',level:'初級'},convey:{zh:'表達、傳送',level:'中級'},convince:{zh:'說服',level:'中級 L10'},
+    cooperate:{zh:'合作',level:'中級 L6'},cope:{zh:'處理、應付',level:'中級'},corner:{zh:'角落、轉角',level:'初級'},
+    correct:{zh:'正確的；改正',level:'初級'},cost:{zh:'費用、花費',level:'初級'},cottage:{zh:'小屋',level:'中級'},
+    courage:{zh:'勇氣',level:'初級'},courageous:{zh:'勇敢的',level:'中級'},court:{zh:'法庭、球場',level:'初級'},
+    cover:{zh:'遮蓋、封面',level:'初級'},coward:{zh:'懦夫',level:'中級'},crack:{zh:'裂縫；斷裂',level:'中級'},
+    craft:{zh:'工藝、技術',level:'中級'},crash:{zh:'碰撞、當機',level:'中級'},crawl:{zh:'爬行',level:'中級'},
+    create:{zh:'創造',level:'初級 L1'},creative:{zh:'有創意的',level:'中級'},creature:{zh:'生物',level:'中級'},
+    credit:{zh:'信用、讚許',level:'中級 L2'},creep:{zh:'躡手躡腳',level:'中級'},crew:{zh:'全體工作人員',level:'中級'},
+    crime:{zh:'罪行',level:'初級'},criminal:{zh:'罪犯；犯罪的',level:'中級'},crisis:{zh:'危機',level:'中級'},
+    critic:{zh:'評論家',level:'中級'},critical:{zh:'至關重要的',level:'中級'},criticize:{zh:'批評',level:'中級'},
+    crop:{zh:'農作物',level:'中級'},cross:{zh:'穿越、交叉',level:'初級'},crowd:{zh:'人群',level:'初級'},
+    crowded:{zh:'擁擠的',level:'初級'},cruel:{zh:'殘酷的',level:'初級'},crush:{zh:'壓碎',level:'中級'},
+    culture:{zh:'文化',level:'初級 L2'},cure:{zh:'治癒；療法',level:'中級'},curiosity:{zh:'好奇心',level:'中級'},
+    curious:{zh:'好奇的',level:'初級'},current:{zh:'當前的',level:'初級'},custom:{zh:'習俗',level:'初級'},
+    customer:{zh:'顧客',level:'初級'},
+    damage:{zh:'損害',level:'初級'},danger:{zh:'危險',level:'初級'},dangerous:{zh:'危險的',level:'初級'},
+    dare:{zh:'膽敢',level:'中級'},dark:{zh:'黑暗的',level:'初級'},dash:{zh:'飛奔',level:'中級'},
+    dawn:{zh:'黎明',level:'初級'},deadline:{zh:'截止期限',level:'中級'},deal:{zh:'處理；交易',level:'初級'},
+    debate:{zh:'辯論',level:'初級 L4'},debt:{zh:'債、負債',level:'初級'},decade:{zh:'十年',level:'中級 L7'},
+    deceive:{zh:'欺騙',level:'中級'},decide:{zh:'決定',level:'初級'},decision:{zh:'決定',level:'初級'},
+    declare:{zh:'宣告、聲明',level:'中級'},decline:{zh:'減少、婉拒',level:'中級 L5'},decrease:{zh:'減少',level:'初級'},
+    deep:{zh:'深的',level:'初級'},defeat:{zh:'擊敗',level:'中級'},defend:{zh:'保衛、辯護',level:'中級'},
+    define:{zh:'下定義',level:'中級 L1'},definite:{zh:'肯定的',level:'中級 L7'},degree:{zh:'度、程度',level:'初級'},
+    delay:{zh:'延誤',level:'初級'},delicate:{zh:'易碎的',level:'中級'},delight:{zh:'愉快',level:'初級'},
+    deliver:{zh:'運送',level:'初級'},demand:{zh:'需求、要求',level:'中級'},demonstrate:{zh:'證明、示範',level:'中級 L3'},
+    deny:{zh:'否認',level:'初級 L7'},depart:{zh:'啟程、離開',level:'中級'},department:{zh:'部門',level:'初級'},
+    depend:{zh:'依靠、取決於',level:'初級'},depress:{zh:'使沮喪',level:'中級 L10'},describe:{zh:'描述',level:'初級'},
+    description:{zh:'描述',level:'中級'},desert:{zh:'沙漠；遺棄',level:'初級'},deserve:{zh:'值得、應得',level:'中級'},
+    design:{zh:'設計',level:'初級 L2'},desire:{zh:'渴望',level:'初級'},desperate:{zh:'絕望的',level:'中級'},
+    despite:{zh:'儘管',level:'中級 L4'},destination:{zh:'目的地',level:'中級'},destroy:{zh:'摧毀、破壞',level:'中級'},
+    detail:{zh:'細節',level:'中級'},detect:{zh:'發現、查出',level:'中級 L8'},detective:{zh:'偵探',level:'中級'},
+    determine:{zh:'決定、下決心',level:'初級'},develop:{zh:'發展',level:'初級'},device:{zh:'裝置、設備',level:'中級 L9'},
+    devote:{zh:'致力於',level:'中級 L9'},difference:{zh:'差別',level:'初級'},different:{zh:'不同的',level:'初級'},
+    difficult:{zh:'困難的',level:'初級'},difficulty:{zh:'困難',level:'初級'},dignity:{zh:'尊嚴',level:'中級'},
+    direct:{zh:'直接的；指揮',level:'中級'},direction:{zh:'方向',level:'初級'},disappear:{zh:'消失',level:'初級'},
+    disappoint:{zh:'使失望',level:'中級'},disaster:{zh:'災難',level:'中級'},discover:{zh:'發現',level:'初級'},
+    discovery:{zh:'發現',level:'中級'},discuss:{zh:'討論',level:'初級'},disease:{zh:'疾病',level:'中級'},
+    disguise:{zh:'偽裝',level:'中級'},dismiss:{zh:'解散、解雇',level:'中級'},display:{zh:'陳列、展示',level:'中級 L6'},
+    dispute:{zh:'爭論',level:'中級'},distance:{zh:'距離',level:'初級'},distant:{zh:'遙遠的',level:'中級'},
+    distinct:{zh:'明顯的',level:'中級 L2'},distinguish:{zh:'區分',level:'中級'},distribute:{zh:'分配',level:'中級 L1'},
+    disturb:{zh:'打擾',level:'中級'},ditch:{zh:'水溝',level:'中級'},dive:{zh:'跳水、潛水',level:'中級'},
+    divide:{zh:'分開',level:'初級'},dock:{zh:'碼頭',level:'中級'},document:{zh:'文件',level:'初級 L3'},
+    domestic:{zh:'家庭的、國內的',level:'中級 L4'},dominate:{zh:'支配',level:'中級 L3'},donate:{zh:'捐贈',level:'中級'},
+    doubt:{zh:'懷疑',level:'初級'},drag:{zh:'拖、拉',level:'中級'},drama:{zh:'戲劇',level:'初級 L8'},
+    dramatic:{zh:'戲劇性的',level:'中級'},dread:{zh:'懼怕',level:'中級'},drift:{zh:'漂流',level:'中級'},
+    drown:{zh:'淹沒',level:'中級'},drowsy:{zh:'昏昏欲睡的',level:'中級'},
+    eager:{zh:'熱切的、渴望的',level:'中級'},eagle:{zh:'鷹',level:'初級'},earn:{zh:'賺得',level:'初級'},
+    earthquake:{zh:'地震',level:'中級'},economic:{zh:'經濟的',level:'中級 L1'},economy:{zh:'經濟',level:'中級 L1'},
+    edge:{zh:'邊緣',level:'初級'},educate:{zh:'教育',level:'中級'},effect:{zh:'效果、結果',level:'初級'},
+    effective:{zh:'有效的',level:'初級'},efficiency:{zh:'效率',level:'中級'},effort:{zh:'努力',level:'初級'},
+    element:{zh:'元素、要素',level:'初級 L2'},eliminate:{zh:'排除、淘汰',level:'中級 L7'},embarrass:{zh:'使尷尬',level:'初級'},
+    emerge:{zh:'浮現',level:'中級 L4'},emergency:{zh:'緊急狀況',level:'中級'},emotion:{zh:'情感、情緒',level:'初級'},
+    emphasis:{zh:'強調',level:'中級 L3'},emphasize:{zh:'強調',level:'初級'},employ:{zh:'雇用',level:'初級'},
+    empty:{zh:'空的',level:'初級'},enable:{zh:'使能夠',level:'中級 L5'},encounter:{zh:'遭遇',level:'中級 L10'},
+    encourage:{zh:'鼓勵',level:'初級'},endure:{zh:'忍耐',level:'中級'},enemy:{zh:'敵人',level:'初級'},
+    energy:{zh:'活力、能源',level:'初級 L5'},enforce:{zh:'實施、執行',level:'中級 L5'},engage:{zh:'吸引、從事',level:'中級'},
+    enhance:{zh:'提高、增進',level:'中級 L6'},enormous:{zh:'龐大的',level:'中級 L10'},enough:{zh:'足夠的',level:'初級'},
+    ensure:{zh:'確保',level:'中級 L3'},enter:{zh:'進入',level:'初級'},entire:{zh:'全部的',level:'初級'},
+    entrance:{zh:'入口',level:'初級'},environment:{zh:'環境',level:'初級 L1'},envy:{zh:'羨慕、妒忌',level:'初級'},
+    equal:{zh:'相等的',level:'初級'},equip:{zh:'裝備',level:'中級 L7'},equipment:{zh:'設備',level:'中級 L7'},
+    error:{zh:'錯誤',level:'初級 L4'},escape:{zh:'逃脫',level:'中級'},especially:{zh:'尤其',level:'初級'},
+    essential:{zh:'不可或缺的',level:'中級'},establish:{zh:'建立',level:'中級 L1'},estimate:{zh:'估計',level:'中級 L1'},
+    evaluate:{zh:'評估',level:'中級 L2'},event:{zh:'事件、活動',level:'初級'},eventual:{zh:'最終的',level:'中級 L8'},
+    evidence:{zh:'證據',level:'中級 L1'},evident:{zh:'顯而易見的',level:'中級 L1'},evil:{zh:'邪惡的',level:'初級'},
+    evolve:{zh:'演化',level:'中級 L5'},exact:{zh:'確切的',level:'初級'},exaggerate:{zh:'誇大',level:'中級'},
+    examine:{zh:'檢查',level:'初級'},excellent:{zh:'傑出的',level:'初級'},except:{zh:'除…之外',level:'初級'},
+    exchange:{zh:'交換',level:'初級'},excite:{zh:'使興奮',level:'初級'},excuse:{zh:'藉口；原諒',level:'初級'},
+    exhaust:{zh:'使精疲力盡',level:'中級'},exhibit:{zh:'展覽、表現',level:'中級 L8'},exist:{zh:'存在',level:'初級'},
+    exit:{zh:'出口',level:'初級'},expand:{zh:'擴展',level:'中級 L5'},expect:{zh:'預料、期待',level:'初級'},
+    expense:{zh:'費用',level:'中級'},experience:{zh:'經驗、體驗',level:'初級'},experiment:{zh:'實驗',level:'中級'},
+    expert:{zh:'專家',level:'初級 L6'},explain:{zh:'解釋',level:'初級'},explode:{zh:'爆炸',level:'中級'},
+    explore:{zh:'探索',level:'中級'},expose:{zh:'暴露、揭露',level:'中級 L5'},express:{zh:'表達',level:'初級'},
+    extend:{zh:'延長、擴大',level:'中級'},extra:{zh:'額外的',level:'初級'},extraordinary:{zh:'非凡的',level:'中級'},
+    extreme:{zh:'極端的',level:'中級'},
+    fact:{zh:'事實',level:'初級'},factor:{zh:'因素',level:'中級 L1'},fade:{zh:'逐漸消失',level:'中級'},
+    fail:{zh:'失敗',level:'初級'},failure:{zh:'失敗、故障',level:'初級'},faint:{zh:'微弱的；昏倒',level:'中級'},
+    fair:{zh:'公平的；市集',level:'初級'},faith:{zh:'信心、信仰',level:'中級'},fake:{zh:'假的',level:'中級'},
+    falcon:{zh:'獵鷹',level:'故事'},familiar:{zh:'熟悉的',level:'中級'},famous:{zh:'著名的',level:'初級'},
+    fancy:{zh:'豪華的',level:'初級'},fantastic:{zh:'極好的',level:'初級'},fantasy:{zh:'幻想',level:'中級'},
+    fault:{zh:'過錯、缺點',level:'初級'},favor:{zh:'支持、恩惠',level:'初級'},fear:{zh:'恐懼、害怕',level:'初級'},
+    feather:{zh:'羽毛',level:'中級'},feature:{zh:'特色',level:'中級 L2'},feel:{zh:'感覺',level:'初級'},
+    fellow:{zh:'夥伴',level:'初級'},fence:{zh:'籬笆',level:'初級'},fierce:{zh:'兇猛的',level:'中級'},
+    figure:{zh:'數字；認為',level:'初級 L7'},final:{zh:'最後的',level:'初級 L2'},find:{zh:'找到',level:'初級'},
+    firm:{zh:'堅固的；公司',level:'初級'},flash:{zh:'閃光',level:'中級'},flee:{zh:'逃離',level:'中級'},
+    flexible:{zh:'有彈性的',level:'中級 L6'},flight:{zh:'航程、班機',level:'初級'},float:{zh:'漂浮',level:'中級'},
+    flock:{zh:'鳥群、聚集',level:'中級'},flow:{zh:'流動',level:'初級'},focus:{zh:'焦點',level:'初級 L2'},
+    follow:{zh:'跟隨',level:'初級'},foolish:{zh:'愚蠢的',level:'初級'},forbid:{zh:'禁止',level:'中級'},
+    force:{zh:'力量；強迫',level:'中級'},foreign:{zh:'外國的',level:'初級'},forest:{zh:'森林',level:'初級'},
+    forget:{zh:'忘記',level:'初級'},forgive:{zh:'原諒',level:'初級'},form:{zh:'組成；表格',level:'初級'},
+    formal:{zh:'正式的',level:'初級'},former:{zh:'前者；從前的',level:'初級'},fortunate:{zh:'幸運的',level:'中級'},
+    fortune:{zh:'運氣、財富',level:'中級'},forward:{zh:'向前',level:'初級'},found:{zh:'創辦、建立',level:'中級 L9'},
+    frighten:{zh:'使驚恐',level:'初級'},frown:{zh:'皺眉',level:'中級'},frustrate:{zh:'挫敗',level:'中級'},
+    fulfill:{zh:'實現、履行',level:'中級'},function:{zh:'功用',level:'初級 L1'},furious:{zh:'盛怒的',level:'中級'},
+    gain:{zh:'獲得',level:'初級'},gather:{zh:'聚集',level:'初級'},gaze:{zh:'凝視',level:'中級'},
+    generous:{zh:'慷慨的',level:'初級'},genius:{zh:'天才',level:'初級'},gentle:{zh:'溫和的',level:'初級'},
+    genuine:{zh:'真的、真誠的',level:'中級'},gesture:{zh:'手勢',level:'初級'},giant:{zh:'巨大的',level:'初級'},
+    glance:{zh:'瞥一眼',level:'中級'},glimpse:{zh:'一瞥',level:'中級'},global:{zh:'全球的',level:'中級 L7'},
+    glow:{zh:'發光',level:'中級'},goal:{zh:'目標',level:'初級 L4'},gossip:{zh:'流言蜚語',level:'中級'},
+    govern:{zh:'統治、控制',level:'中級'},grab:{zh:'抓住',level:'中級'},gradual:{zh:'逐漸的',level:'中級'},
+    grant:{zh:'准予、補助金',level:'中級 L4'},grasp:{zh:'緊握；理解',level:'中級'},grateful:{zh:'感激的',level:'中級'},
+    greedy:{zh:'貪心的',level:'初級'},greet:{zh:'招呼',level:'初級'},grief:{zh:'悲痛',level:'中級'},
+    grin:{zh:'露齒笑',level:'中級'},ground:{zh:'地面',level:'初級'},guarantee:{zh:'保證',level:'中級 L7'},
+    guard:{zh:'守衛',level:'初級'},guess:{zh:'猜測',level:'初級'},guest:{zh:'客人',level:'初級'},
+    guide:{zh:'嚮導、引導',level:'初級'},guilt:{zh:'內疚',level:'中級'},guilty:{zh:'內疚的',level:'中級'},
+    habit:{zh:'習慣',level:'初級'},halt:{zh:'暫停',level:'中級'},handle:{zh:'處理；把手',level:'初級'},
+    hang:{zh:'懸掛',level:'初級'},harbor:{zh:'港口',level:'中級'},hardly:{zh:'幾乎不',level:'中級'},
+    harm:{zh:'傷害',level:'中級'},harmful:{zh:'有害的',level:'中級'},hatch:{zh:'孵化',level:'中級'},
+    hawk:{zh:'隼、鷹',level:'中級'},head:{zh:'前往；頭',level:'初級'},headline:{zh:'頭條',level:'中級'},
+    heal:{zh:'癒合、治療',level:'中級'},heart:{zh:'心臟',level:'初級'},hesitate:{zh:'猶豫',level:'中級'},
+    hidden:{zh:'隱藏的',level:'中級'},hide:{zh:'躲藏',level:'初級'},hint:{zh:'提示、暗示',level:'中級'},
+    hire:{zh:'僱用',level:'初級'},hold:{zh:'握住、舉辦',level:'初級'},honest:{zh:'誠實的',level:'初級'},
+    honor:{zh:'榮譽、尊敬',level:'中級'},hope:{zh:'希望',level:'初級'},horrible:{zh:'可怕的',level:'初級'},
+    horror:{zh:'恐懼',level:'中級'},host:{zh:'主人、主辦',level:'初級'},huge:{zh:'巨大的',level:'初級'},
+    humble:{zh:'謙虛的',level:'初級'},hunt:{zh:'打獵、尋找',level:'初級'},hurry:{zh:'匆忙、趕緊',level:'初級'},
+    hurt:{zh:'受傷、疼痛',level:'初級'},hush:{zh:'使安靜',level:'中級'},
+    idea:{zh:'主意',level:'初級'},ideal:{zh:'理想的',level:'中級'},identical:{zh:'完全相同的',level:'中級 L7'},
+    identify:{zh:'確認、認出',level:'中級 L1'},identity:{zh:'身分',level:'中級'},ignore:{zh:'忽視',level:'初級'},
+    illustrate:{zh:'說明',level:'中級 L3'},image:{zh:'形象',level:'初級 L5'},imagine:{zh:'想像',level:'初級'},
+    immediate:{zh:'立即的',level:'中級'},immediately:{zh:'立即地',level:'中級'},impact:{zh:'衝擊、影響',level:'中級 L2'},
+    imply:{zh:'暗指、暗示',level:'中級 L3'},important:{zh:'重要的',level:'初級'},impress:{zh:'留下印象',level:'中級'},
+    improve:{zh:'改進',level:'初級'},incident:{zh:'事件',level:'中級 L6'},include:{zh:'包含',level:'初級'},
+    increase:{zh:'增加',level:'初級'},incredible:{zh:'難以置信的',level:'中級'},indeed:{zh:'的確',level:'中級'},
+    independent:{zh:'獨立的',level:'初級'},indicate:{zh:'指示',level:'初級 L1'},individual:{zh:'個人的',level:'初級 L1'},
+    inevitable:{zh:'不可避免的',level:'中級 L8'},infer:{zh:'推論',level:'中級 L7'},influence:{zh:'影響',level:'初級'},
+    inform:{zh:'通知',level:'中級'},initial:{zh:'起初的',level:'中級 L3'},injure:{zh:'傷害',level:'中級 L2'},
+    innocent:{zh:'無辜的',level:'中級'},inquire:{zh:'詢問、調查',level:'中級'},inside:{zh:'在裡面',level:'初級'},
+    insist:{zh:'堅持',level:'初級'},inspect:{zh:'檢查、審視',level:'中級 L8'},inspire:{zh:'給…靈感',level:'初級'},
+    instant:{zh:'立即的',level:'初級'},instead:{zh:'代替、反而',level:'中級'},instinct:{zh:'本能、直覺',level:'中級'},
+    instruct:{zh:'指示、教授',level:'中級 L6'},intend:{zh:'打算',level:'中級'},intense:{zh:'劇烈的',level:'中級 L8'},
+    interact:{zh:'互動',level:'中級 L3'},interest:{zh:'興趣',level:'初級'},interfere:{zh:'干涉',level:'中級'},
+    interpret:{zh:'詮釋、理解',level:'中級 L1'},interrupt:{zh:'打斷',level:'初級'},interview:{zh:'面談、採訪',level:'初級'},
+    intrude:{zh:'侵入、打擾',level:'中級'},invest:{zh:'投資、投入',level:'中級 L2'},investigate:{zh:'調查',level:'初級 L4'},
+    invisible:{zh:'隱形的',level:'中級'},invite:{zh:'邀請',level:'初級'},involve:{zh:'牽涉、包含',level:'中級 L1'},
+    island:{zh:'島嶼',level:'初級'},isolate:{zh:'孤立、隔離',level:'中級 L7'},issue:{zh:'議題；發行',level:'中級 L1'},
+    jail:{zh:'監獄；監禁',level:'中級'},jealous:{zh:'妒忌的',level:'初級'},join:{zh:'參加',level:'初級'},
+    joke:{zh:'玩笑',level:'初級'},journey:{zh:'旅行',level:'中級'},judge:{zh:'判斷；法官',level:'中級'},
+    jungle:{zh:'叢林',level:'中級'},just:{zh:'正好、剛才',level:'初級'},justice:{zh:'正義、司法',level:'中級'},
+    keen:{zh:'熱切的',level:'中級'},keep:{zh:'保持、繼續',level:'初級'},kidnap:{zh:'綁架',level:'中級'},
+    kind:{zh:'親切的；種類',level:'初級'},knock:{zh:'敲',level:'初級'},knowledge:{zh:'知識',level:'初級'},
+    lack:{zh:'欠缺',level:'初級'},ladder:{zh:'梯子',level:'中級'},land:{zh:'土地；登陸',level:'初級'},
+    large:{zh:'大的',level:'初級'},last:{zh:'最後的；持續',level:'初級'},lately:{zh:'最近',level:'中級'},
+    later:{zh:'後來',level:'初級'},laugh:{zh:'笑',level:'初級'},laughter:{zh:'笑聲',level:'中級'},
+    launch:{zh:'發動、發射',level:'中級'},law:{zh:'法律',level:'初級'},lead:{zh:'領導、領先',level:'初級'},
+    leader:{zh:'領導者',level:'初級'},leak:{zh:'滲漏、走漏',level:'中級'},lean:{zh:'傾斜、倚靠',level:'中級'},
+    leap:{zh:'跳躍',level:'中級'},learn:{zh:'學習',level:'初級'},leave:{zh:'離開',level:'初級'},
+    legend:{zh:'傳奇',level:'中級'},lend:{zh:'借給',level:'初級'},level:{zh:'水準',level:'初級'},
+    liar:{zh:'撒謊者',level:'中級'},liberty:{zh:'自由',level:'中級'},library:{zh:'圖書館',level:'初級'},
+    lie:{zh:'躺下；說謊',level:'初級'},lift:{zh:'舉起',level:'初級'},light:{zh:'光；輕的',level:'初級'},
+    likely:{zh:'很可能',level:'初級'},limit:{zh:'限制',level:'初級'},link:{zh:'連結',level:'中級 L3'},
+    listen:{zh:'聽',level:'初級'},local:{zh:'當地的',level:'初級'},locate:{zh:'位於、確定位置',level:'中級 L3'},
+    location:{zh:'地點、位置',level:'中級'},lock:{zh:'鎖上',level:'初級'},lonely:{zh:'寂寞的',level:'初級'},
+    look:{zh:'看',level:'初級'},loose:{zh:'鬆的',level:'中級'},lose:{zh:'失去、輸',level:'初級'},
+    loss:{zh:'損失',level:'初級'},loud:{zh:'大聲的',level:'初級'},lucky:{zh:'幸運的',level:'初級'},
+    magic:{zh:'魔術；神奇的',level:'初級'},maintain:{zh:'維持',level:'初級 L2'},major:{zh:'主要的',level:'初級 L1'},
+    manage:{zh:'設法解決、管理',level:'中級'},manner:{zh:'方式、禮貌',level:'初級'},mark:{zh:'標記',level:'初級'},
+    master:{zh:'大師；精通',level:'中級'},match:{zh:'比賽、相配',level:'初級'},matter:{zh:'問題；有關係',level:'初級'},
+    maybe:{zh:'或許',level:'初級'},mean:{zh:'意思是',level:'初級'},meaning:{zh:'意義',level:'初級'},
+    measure:{zh:'測量；措施',level:'初級'},meet:{zh:'遇見',level:'初級'},memory:{zh:'記憶、回憶',level:'初級'},
+    mention:{zh:'提及',level:'中級'},mess:{zh:'雜亂、麻煩',level:'中級'},message:{zh:'訊息',level:'初級'},
+    method:{zh:'方法',level:'初級 L1'},might:{zh:'可能；力量',level:'初級'},mind:{zh:'心思；介意',level:'初級'},
+    miracle:{zh:'奇蹟',level:'中級'},missing:{zh:'缺的、走失的',level:'初級'},mission:{zh:'任務、使命',level:'中級'},
+    mistake:{zh:'錯誤',level:'初級'},misunderstand:{zh:'誤解',level:'中級'},modern:{zh:'現代的',level:'初級'},
+    moment:{zh:'瞬間、片刻',level:'初級'},monitor:{zh:'監視、顯示器',level:'中級 L5'},mood:{zh:'心情',level:'中級'},
+    motive:{zh:'動機',level:'中級'},motivate:{zh:'激發',level:'中級 L6'},move:{zh:'移動、搬家',level:'初級'},
+    murmur:{zh:'喃喃低語',level:'中級'},mysterious:{zh:'神秘的',level:'中級'},mystery:{zh:'謎、神秘事物',level:'中級'},
+    narrow:{zh:'窄的',level:'初級'},natural:{zh:'自然的',level:'初級'},nature:{zh:'自然',level:'初級'},
+    nearby:{zh:'附近的',level:'初級'},nearly:{zh:'幾乎',level:'初級'},necessary:{zh:'必要的',level:'初級'},
+    need:{zh:'需要',level:'初級'},neighbor:{zh:'鄰居',level:'初級'},nervous:{zh:'緊張的',level:'初級'},
+    nest:{zh:'巢；築巢',level:'初級'},never:{zh:'從未',level:'初級'},next:{zh:'接著的',level:'初級'},
+    nightmare:{zh:'惡夢',level:'中級'},nod:{zh:'點頭',level:'初級'},noise:{zh:'噪音',level:'初級'},
+    normal:{zh:'正常的',level:'中級 L2'},note:{zh:'筆記；注意',level:'初級'},notice:{zh:'注意到',level:'初級'},
+    obey:{zh:'服從',level:'初級'},object:{zh:'物體；反對',level:'初級'},observe:{zh:'觀察、注意到',level:'中級'},
+    obstacle:{zh:'阻礙',level:'中級'},obtain:{zh:'獲得',level:'中級 L2'},obvious:{zh:'明顯的',level:'中級 L4'},
+    occasion:{zh:'場合',level:'中級'},occupy:{zh:'佔用',level:'中級 L4'},occur:{zh:'發生',level:'初級 L1'},
+    odd:{zh:'奇怪的',level:'中級 L10'},offer:{zh:'提供、提議',level:'初級'},opinion:{zh:'觀點',level:'初級'},
+    opponent:{zh:'對手',level:'中級'},opportunity:{zh:'機會',level:'初級'},oppose:{zh:'反對',level:'中級'},
+    opposite:{zh:'在對面',level:'中級'},option:{zh:'選擇',level:'中級 L4'},order:{zh:'順序、命令',level:'初級'},
+    ordinary:{zh:'普通的',level:'初級'},origin:{zh:'起源',level:'中級'},original:{zh:'起初的、獨創的',level:'中級'},
+    outside:{zh:'在外面',level:'初級'},overcome:{zh:'克服',level:'中級'},overlook:{zh:'忽略、眺望',level:'中級'},
+    owner:{zh:'所有者',level:'初級'},pace:{zh:'速度、步調',level:'中級'},pack:{zh:'打包',level:'初級'},
+    pain:{zh:'痛苦',level:'初級'},pale:{zh:'蒼白的',level:'初級'},panic:{zh:'驚慌',level:'中級'},
+    pardon:{zh:'原諒',level:'初級'},park:{zh:'公園；停車',level:'初級'},particular:{zh:'特別的',level:'初級'},
+    partner:{zh:'夥伴',level:'初級 L3'},pass:{zh:'經過',level:'初級'},passage:{zh:'通道、段落',level:'中級'},
+    path:{zh:'小徑',level:'初級'},patient:{zh:'有耐心的；病人',level:'初級'},pattern:{zh:'樣式',level:'中級'},
+    pause:{zh:'暫停',level:'中級'},peace:{zh:'和平',level:'初級'},peep:{zh:'偷窺',level:'中級'},
+    peer:{zh:'凝視；同儕',level:'中級'},perfect:{zh:'完美的',level:'初級'},perhaps:{zh:'或許',level:'初級'},
+    period:{zh:'期間',level:'初級 L1'},permit:{zh:'允許',level:'中級'},persist:{zh:'堅持',level:'中級 L10'},
+    persuade:{zh:'說服',level:'中級'},pick:{zh:'採、摘、挑選',level:'初級'},pile:{zh:'堆',level:'初級'},
+    place:{zh:'地方；放置',level:'初級'},plain:{zh:'樸素的；平原',level:'初級'},plan:{zh:'計畫',level:'初級'},
+    pleasant:{zh:'宜人的',level:'初級'},plenty:{zh:'大量',level:'中級'},plot:{zh:'情節、陰謀',level:'中級'},
+    point:{zh:'指向、要點',level:'初級'},police:{zh:'警方',level:'初級'},polite:{zh:'有禮貌的',level:'初級'},
+    position:{zh:'位置',level:'初級'},positive:{zh:'正面的',level:'初級 L2'},possess:{zh:'擁有',level:'中級'},
+    possible:{zh:'可能的',level:'初級'},postpone:{zh:'延遲',level:'中級'},potential:{zh:'潛在的',level:'中級 L2'},
+    power:{zh:'力量、權力',level:'初級'},practical:{zh:'實際的',level:'中級'},practice:{zh:'練習',level:'初級'},
+    praise:{zh:'稱讚',level:'初級'},precious:{zh:'珍貴的',level:'初級'},precise:{zh:'精確的',level:'中級 L5'},
+    predict:{zh:'預測',level:'中級 L4'},prefer:{zh:'較喜歡',level:'初級'},prepare:{zh:'準備',level:'初級'},
+    presence:{zh:'出席、出現',level:'中級'},present:{zh:'現在；禮物',level:'初級'},preserve:{zh:'保存、維護',level:'中級'},
+    press:{zh:'按、壓',level:'初級'},pressure:{zh:'壓力',level:'中級'},pretend:{zh:'假裝',level:'中級'},
+    pretty:{zh:'漂亮的；相當',level:'初級'},prevent:{zh:'防止',level:'中級'},previous:{zh:'先前的',level:'中級 L2'},
+    pride:{zh:'自豪',level:'中級'},primary:{zh:'首要的',level:'初級 L2'},private:{zh:'私人的',level:'初級'},
+    probably:{zh:'大概',level:'初級'},problem:{zh:'問題',level:'初級'},procedure:{zh:'程序、步驟',level:'中級'},
+    proceed:{zh:'繼續進行',level:'中級 L1'},process:{zh:'過程',level:'中級 L1'},produce:{zh:'製造、生產',level:'初級'},
+    profit:{zh:'利潤',level:'中級'},progress:{zh:'進步',level:'初級'},project:{zh:'計畫、方案',level:'初級'},
+    promise:{zh:'承諾',level:'初級'},promote:{zh:'促進',level:'中級 L4'},prompt:{zh:'迅速的；提示',level:'中級'},
+    proof:{zh:'證據、證實',level:'中級'},proper:{zh:'恰當的',level:'中級'},property:{zh:'財產',level:'中級'},
+    protect:{zh:'保護',level:'初級'},protest:{zh:'抗議',level:'中級'},proud:{zh:'驕傲的',level:'初級'},
+    prove:{zh:'證明',level:'初級'},provide:{zh:'提供',level:'初級'},public:{zh:'公眾的',level:'初級'},
+    pull:{zh:'拉',level:'初級'},punish:{zh:'處罰',level:'初級'},purpose:{zh:'目的',level:'初級'},
+    pursue:{zh:'追趕、追求',level:'中級 L5'},push:{zh:'推',level:'初級'},puzzle:{zh:'難題、拼圖',level:'初級'},
+    quality:{zh:'品質',level:'初級'},quantity:{zh:'數量',level:'中級'},quarrel:{zh:'爭吵',level:'中級'},
+    question:{zh:'問題',level:'初級'},quick:{zh:'快速的',level:'初級'},quiet:{zh:'安靜的',level:'初級'},
+    quit:{zh:'離開、放棄',level:'初級'},quite:{zh:'相當',level:'初級'},quote:{zh:'引用',level:'中級 L7'},
+    race:{zh:'比賽；種族',level:'初級'},raise:{zh:'舉高、養育',level:'初級'},range:{zh:'範圍',level:'初級 L2'},
+    rapid:{zh:'快速的',level:'中級'},rare:{zh:'罕見的',level:'初級'},rarely:{zh:'很少',level:'中級'},
+    rate:{zh:'速度、評估',level:'中級'},rather:{zh:'相當',level:'初級'},reach:{zh:'抵達、伸出',level:'初級'},
+    react:{zh:'反應',level:'中級 L3'},ready:{zh:'準備好的',level:'初級'},real:{zh:'真實的',level:'初級'},
+    reality:{zh:'現實',level:'中級'},realize:{zh:'瞭解、實現',level:'初級'},really:{zh:'真的',level:'初級'},
+    reason:{zh:'原因、理由',level:'初級'},reasonable:{zh:'合理的',level:'中級'},recall:{zh:'回憶起',level:'中級'},
+    receive:{zh:'收到',level:'初級'},recent:{zh:'最近的',level:'初級'},recognize:{zh:'認出、認可',level:'中級'},
+    recommend:{zh:'推薦',level:'中級'},record:{zh:'紀錄',level:'初級'},recover:{zh:'恢復',level:'初級 L6'},
+    reduce:{zh:'減少',level:'中級'},refer:{zh:'提及、參考',level:'中級'},reflect:{zh:'反映、反射',level:'中級'},
+    refuse:{zh:'拒絕',level:'初級'},regard:{zh:'認為、尊敬',level:'初級'},region:{zh:'地區',level:'初級 L2'},
+    regret:{zh:'遺憾、後悔',level:'初級'},regular:{zh:'規律的',level:'初級'},reject:{zh:'拒絕',level:'初級 L5'},
+    relate:{zh:'聯繫、敘述',level:'中級'},relax:{zh:'放鬆',level:'中級 L9'},release:{zh:'釋放、發行',level:'中級 L7'},
+    reliable:{zh:'可靠的',level:'中級'},relief:{zh:'解脫、減輕',level:'中級'},relieve:{zh:'減輕、緩和',level:'中級'},
+    reluctant:{zh:'不情願的',level:'中級 L10'},rely:{zh:'仰賴、信賴',level:'中級 L3'},remain:{zh:'仍然是',level:'中級'},
+    remark:{zh:'評論、談論',level:'中級'},remarkable:{zh:'非凡的',level:'中級'},remember:{zh:'記住',level:'初級'},
+    remind:{zh:'提醒',level:'初級'},remote:{zh:'偏遠的',level:'中級'},remove:{zh:'去除',level:'中級 L3'},
+    repair:{zh:'修理',level:'初級'},repeat:{zh:'重複',level:'初級'},replace:{zh:'取代',level:'中級'},
+    reply:{zh:'回答',level:'初級'},report:{zh:'報告',level:'初級'},represent:{zh:'代表',level:'中級'},
+    request:{zh:'要求、請求',level:'中級'},require:{zh:'要求',level:'初級 L1'},rescue:{zh:'援救、營救',level:'中級'},
+    research:{zh:'研究',level:'中級 L1'},resemble:{zh:'看起來像',level:'中級'},reserve:{zh:'預訂、儲備',level:'中級'},
+    resident:{zh:'居民',level:'中級'},resist:{zh:'抵抗',level:'中級'},resolve:{zh:'解決、決心',level:'中級 L4'},
+    resource:{zh:'資源',level:'中級 L2'},respect:{zh:'尊重',level:'初級'},respond:{zh:'回應',level:'中級 L1'},
+    response:{zh:'回應',level:'中級'},responsible:{zh:'負責的',level:'初級'},rest:{zh:'休息；其餘',level:'初級'},
+    restore:{zh:'恢復、復原',level:'中級 L8'},restrict:{zh:'限制',level:'中級 L2'},result:{zh:'結果',level:'初級'},
+    retain:{zh:'保留',level:'中級 L4'},return:{zh:'返回',level:'初級'},reveal:{zh:'顯示、透露',level:'中級 L6'},
+    review:{zh:'複習',level:'初級'},reward:{zh:'酬賞',level:'中級'},rid:{zh:'擺脫',level:'中級'},
+    riddle:{zh:'謎語',level:'中級'},risk:{zh:'風險',level:'中級'},rob:{zh:'搶劫',level:'初級'},
+    robber:{zh:'搶劫犯',level:'中級'},robbery:{zh:'搶劫',level:'中級'},role:{zh:'角色',level:'初級 L1'},
+    rough:{zh:'粗糙的、粗略的',level:'中級'},route:{zh:'路線',level:'中級 L9'},routine:{zh:'常規',level:'中級'},
+    ruin:{zh:'毀壞、廢墟',level:'初級'},rule:{zh:'規則；統治',level:'初級'},rumor:{zh:'謠言',level:'中級'},
+    rush:{zh:'趕緊、匆忙',level:'初級'},
+    safe:{zh:'安全的；保險箱',level:'初級'},safety:{zh:'安全',level:'初級'},save:{zh:'節省、拯救',level:'初級'},
+    scare:{zh:'驚嚇',level:'中級'},scary:{zh:'嚇人的',level:'中級'},scatter:{zh:'分散、消散',level:'中級'},
+    scene:{zh:'現場、景色',level:'初級'},schedule:{zh:'行程表',level:'中級 L8'},scheme:{zh:'陰謀、計畫',level:'中級 L3'},
+    scold:{zh:'責罵',level:'中級'},scream:{zh:'尖叫',level:'中級'},search:{zh:'搜尋',level:'初級'},
+    secret:{zh:'秘密',level:'初級'},section:{zh:'區、段',level:'初級 L1'},secure:{zh:'保護；安全的',level:'中級 L2'},
+    security:{zh:'安全',level:'中級'},seek:{zh:'尋找',level:'初級 L2'},seem:{zh:'看起來、似乎',level:'初級'},
+    seize:{zh:'抓住、奪取',level:'中級'},seldom:{zh:'很少',level:'初級'},select:{zh:'挑選',level:'初級 L2'},
+    sense:{zh:'感官、意識到',level:'初級'},sensible:{zh:'明理的',level:'中級'},sensitive:{zh:'敏感的',level:'中級'},
+    separate:{zh:'分開',level:'初級'},serious:{zh:'嚴重的',level:'初級'},serve:{zh:'服務',level:'初級'},
+    settle:{zh:'解決、安頓',level:'中級'},severe:{zh:'嚴重的、嚴厲的',level:'中級'},shadow:{zh:'影子',level:'中級'},
+    shake:{zh:'搖動',level:'初級'},shame:{zh:'羞愧',level:'中級'},share:{zh:'分享',level:'初級'},
+    sharp:{zh:'銳利的',level:'初級'},shelter:{zh:'避難所',level:'中級'},shift:{zh:'轉移、變換',level:'中級 L3'},
+    shock:{zh:'震驚',level:'初級'},shoot:{zh:'射擊、發射',level:'初級'},shortage:{zh:'短缺',level:'中級'},
+    shout:{zh:'大喊',level:'初級'},shrink:{zh:'縮小',level:'中級'},shrug:{zh:'聳肩',level:'中級'},
+    shut:{zh:'關上',level:'初級'},shy:{zh:'害羞的',level:'初級'},sigh:{zh:'嘆息',level:'中級'},
+    sight:{zh:'視線、視力',level:'初級'},sign:{zh:'標示、徵兆',level:'初級'},signal:{zh:'信號',level:'中級'},
+    significant:{zh:'顯著的',level:'中級 L1'},silence:{zh:'沉默、安靜',level:'初級'},silent:{zh:'安靜的',level:'初級'},
+    similar:{zh:'類似的',level:'初級 L1'},simple:{zh:'簡單的',level:'初級'},simply:{zh:'簡單地',level:'初級'},
+    since:{zh:'自從',level:'初級'},sincere:{zh:'真誠的',level:'初級'},single:{zh:'單一的',level:'初級'},
+    situation:{zh:'情況、形勢',level:'中級'},skill:{zh:'技術',level:'初級'},skim:{zh:'略讀、瀏覽',level:'中級'},
+    slight:{zh:'輕微的',level:'中級'},slip:{zh:'滑倒',level:'初級'},smooth:{zh:'平滑的',level:'中級'},
+    snap:{zh:'突然折斷、快照',level:'中級'},sneak:{zh:'偷溜',level:'中級'},sneeze:{zh:'打噴嚏',level:'中級'},
+    solid:{zh:'固體的、堅固的',level:'中級'},solution:{zh:'解答',level:'初級'},solve:{zh:'解決',level:'初級'},
+    somehow:{zh:'不知怎麼的',level:'中級'},somewhat:{zh:'有點、稍微',level:'中級 L7'},source:{zh:'來源',level:'初級 L1'},
+    spare:{zh:'備用的；抽出',level:'初級'},spark:{zh:'火花；觸發',level:'中級'},special:{zh:'特別的',level:'初級'},
+    specific:{zh:'特定的',level:'中級 L1'},speed:{zh:'速度',level:'初級'},spell:{zh:'拼字；咒語',level:'初級'},
+    spend:{zh:'度過、花費',level:'初級'},spill:{zh:'灑出',level:'中級'},spin:{zh:'旋轉',level:'中級'},
+    spirit:{zh:'精神',level:'初級'},split:{zh:'分開、分裂',level:'中級'},spoil:{zh:'破壞、寵壞',level:'中級'},
+    spot:{zh:'地點；注意到',level:'中級'},spread:{zh:'散布、延伸',level:'初級'},spy:{zh:'間諜',level:'中級'},
+    stable:{zh:'穩定的',level:'中級 L5'},staff:{zh:'全體員工',level:'中級'},stare:{zh:'盯著看',level:'中級'},
+    starve:{zh:'捱餓',level:'中級'},state:{zh:'陳述；狀態',level:'中級'},statement:{zh:'聲明、說法',level:'中級'},
+    status:{zh:'地位、狀況',level:'中級 L4'},stay:{zh:'停留',level:'初級'},steady:{zh:'穩固的',level:'中級'},
+    steal:{zh:'偷',level:'初級'},step:{zh:'步伐、踏',level:'初級'},stick:{zh:'插入、黏貼',level:'初級'},
+    still:{zh:'仍然；靜止的',level:'初級'},stir:{zh:'攪動、激起',level:'中級'},straight:{zh:'筆直地',level:'初級'},
+    strange:{zh:'奇怪的、陌生的',level:'初級'},stranger:{zh:'陌生人',level:'初級'},strategy:{zh:'策略',level:'中級 L2'},
+    strength:{zh:'力氣',level:'中級'},stress:{zh:'壓力、強調',level:'初級 L4'},stretch:{zh:'伸展',level:'中級'},
+    strict:{zh:'嚴格的',level:'中級'},strike:{zh:'打擊、罷工',level:'初級'},struggle:{zh:'努力、掙扎',level:'初級'},
+    stubborn:{zh:'固執的',level:'中級'},stuff:{zh:'物品、東西',level:'中級'},subject:{zh:'主題、科目',level:'初級'},
+    substance:{zh:'物質',level:'中級'},succeed:{zh:'成功',level:'初級'},success:{zh:'成功',level:'初級'},
+    sudden:{zh:'突然的',level:'初級'},suffer:{zh:'遭受、受苦',level:'中級'},sufficient:{zh:'充足的',level:'中級 L3'},
+    suggest:{zh:'建議',level:'初級'},supply:{zh:'供應',level:'初級'},support:{zh:'支持',level:'初級'},
+    suppose:{zh:'認為、假設',level:'中級'},sure:{zh:'確定的',level:'初級'},surface:{zh:'表面',level:'初級'},
+    surprise:{zh:'驚喜',level:'初級'},surrender:{zh:'投降、放棄',level:'中級'},surround:{zh:'圍繞',level:'中級'},
+    survey:{zh:'調查',level:'中級 L2'},survival:{zh:'生存',level:'中級 L7'},survive:{zh:'存活',level:'初級 L7'},
+    suspect:{zh:'懷疑；嫌疑犯',level:'中級'},suspend:{zh:'中止、懸掛',level:'中級 L9'},suspicion:{zh:'懷疑',level:'中級'},
+    suspicious:{zh:'可疑的',level:'中級'},swallow:{zh:'吞嚥',level:'中級'},swear:{zh:'發誓',level:'中級'},
+    sweep:{zh:'掃',level:'初級'},swift:{zh:'迅速的',level:'中級'},switch:{zh:'開關、改變',level:'中級'},
+    symbol:{zh:'標誌、符號',level:'初級 L5'},sympathy:{zh:'同情心',level:'中級'},system:{zh:'系統',level:'初級'},
+    target:{zh:'目標',level:'初級 L5'},task:{zh:'任務',level:'初級 L3'},tease:{zh:'取笑、逗弄',level:'中級'},
+    technique:{zh:'技巧',level:'中級 L3'},technology:{zh:'科技',level:'中級 L3'},temper:{zh:'脾氣',level:'中級'},
+    temporary:{zh:'暫時的',level:'中級 L9'},tend:{zh:'傾向',level:'中級'},tense:{zh:'緊張的',level:'中級 L8'},
+    terrible:{zh:'糟糕的',level:'初級'},terrific:{zh:'極好的',level:'中級'},terrify:{zh:'使恐懼',level:'中級'},
+    terror:{zh:'恐懼',level:'中級'},theft:{zh:'偷竊',level:'中級'},theory:{zh:'理論',level:'中級 L1'},
+    thief:{zh:'竊賊',level:'初級'},thorough:{zh:'徹底的',level:'中級'},though:{zh:'雖然',level:'初級'},
+    thought:{zh:'想法',level:'初級'},threat:{zh:'威脅',level:'中級'},threaten:{zh:'威脅',level:'中級'},
+    tight:{zh:'緊的',level:'中級'},timid:{zh:'膽怯的',level:'中級'},tiny:{zh:'極小的',level:'初級'},
+    tiptoe:{zh:'躡手躡腳',level:'中級'},tolerate:{zh:'容忍',level:'中級'},topic:{zh:'主題',level:'初級 L7'},
+    total:{zh:'總數',level:'初級'},touch:{zh:'觸摸',level:'初級'},tough:{zh:'困難的、堅強的',level:'中級'},
+    trace:{zh:'追蹤；痕跡',level:'初級 L6'},track:{zh:'軌道、足跡；追蹤',level:'初級'},tradition:{zh:'傳統',level:'初級 L2'},
+    tragedy:{zh:'悲劇',level:'中級'},trail:{zh:'蹤跡、小道',level:'中級'},transfer:{zh:'調動、轉移',level:'中級 L2'},
+    transform:{zh:'改變、改造',level:'中級 L6'},translate:{zh:'翻譯',level:'中級'},transport:{zh:'運輸',level:'中級 L6'},
+    trap:{zh:'陷阱',level:'初級'},treasure:{zh:'寶藏；珍惜',level:'初級'},treat:{zh:'對待、請客',level:'初級'},
+    tremble:{zh:'發抖',level:'中級'},tremendous:{zh:'巨大的',level:'中級'},trend:{zh:'趨勢',level:'中級 L5'},
+    trial:{zh:'嘗試；審判',level:'初級'},trick:{zh:'把戲；騙',level:'初級'},tricky:{zh:'難對付的',level:'中級'},
+    triumph:{zh:'勝利、成功',level:'中級'},trouble:{zh:'麻煩',level:'初級'},trust:{zh:'信任',level:'初級'},
+    truth:{zh:'真相',level:'初級'},tumble:{zh:'跌倒',level:'中級'},tunnel:{zh:'隧道',level:'初級'},
+    twist:{zh:'扭轉、轉彎',level:'中級'},typical:{zh:'典型的',level:'中級'},
+    understand:{zh:'了解',level:'初級'},undertake:{zh:'承擔',level:'中級 L4'},unexpected:{zh:'出乎意料的',level:'中級'},
+    unique:{zh:'獨特的',level:'初級 L7'},unless:{zh:'除非',level:'中級'},unusual:{zh:'不尋常的',level:'中級'},
+    upset:{zh:'苦惱的',level:'中級'},urge:{zh:'敦促',level:'中級'},urgent:{zh:'緊急的',level:'中級'},
+    useful:{zh:'有用的',level:'初級'},usual:{zh:'通常的',level:'初級'},usually:{zh:'通常',level:'初級'},
+    vacant:{zh:'空的',level:'中級'},vague:{zh:'模糊的',level:'中級'},vain:{zh:'徒勞的',level:'中級'},
+    valley:{zh:'峽谷',level:'初級'},valuable:{zh:'寶貴的',level:'中級'},value:{zh:'價值',level:'初級'},
+    vanish:{zh:'突然消失',level:'中級'},variety:{zh:'各種樣式',level:'中級'},various:{zh:'各式各樣的',level:'中級'},
+    vary:{zh:'不同',level:'中級 L1'},vast:{zh:'廣闊的',level:'中級'},vehicle:{zh:'交通工具',level:'中級 L8'},
+    venture:{zh:'冒險',level:'中級'},version:{zh:'版本',level:'中級 L5'},victim:{zh:'受害者',level:'中級'},
+    victory:{zh:'勝利',level:'初級'},view:{zh:'視野；觀看',level:'初級'},village:{zh:'村莊',level:'初級'},
+    violate:{zh:'違反',level:'中級 L9'},violence:{zh:'暴力',level:'中級'},visible:{zh:'可見的',level:'中級 L7'},
+    vision:{zh:'視力、眼光',level:'中級 L9'},visual:{zh:'視覺的',level:'中級 L8'},vital:{zh:'必不可少的',level:'中級'},
+    vivid:{zh:'鮮明的',level:'中級'},voice:{zh:'聲音',level:'初級'},volunteer:{zh:'義工；自願',level:'中級'},
+    voyage:{zh:'航行',level:'中級'},
+    wander:{zh:'遊蕩、閒晃',level:'中級'},warn:{zh:'警告',level:'中級'},warning:{zh:'警告的',level:'中級'},
+    waste:{zh:'浪費',level:'初級'},watch:{zh:'看、注意',level:'初級'},weak:{zh:'虛弱的',level:'初級'},
+    wealth:{zh:'財富',level:'中級'},weapon:{zh:'武器',level:'初級'},weather:{zh:'天氣',level:'初級'},
+    whisper:{zh:'低語、竊竊私語',level:'中級'},whistle:{zh:'吹哨子',level:'中級'},whole:{zh:'整體的',level:'初級'},
+    wide:{zh:'寬的',level:'初級'},widespread:{zh:'普遍的',level:'中級 L8'},wild:{zh:'野生的',level:'初級'},
+    wildlife:{zh:'野生動物',level:'中級'},willing:{zh:'願意的',level:'初級'},wisdom:{zh:'智慧',level:'中級'},
+    wise:{zh:'有智慧的',level:'初級'},wish:{zh:'希望',level:'初級'},withdraw:{zh:'撤回、提領',level:'中級'},
+    within:{zh:'以內',level:'初級'},without:{zh:'沒有',level:'初級'},witness:{zh:'目擊者；目擊',level:'中級'},
+    wonder:{zh:'想知道；驚奇',level:'初級'},wonderful:{zh:'極好的',level:'初級'},worry:{zh:'擔心',level:'初級'},
+    worse:{zh:'更差的',level:'初級'},worst:{zh:'最差的',level:'初級'},worth:{zh:'值得',level:'初級'},
+    worthwhile:{zh:'值得的',level:'中級'},wound:{zh:'傷口；受傷',level:'初級'},wrap:{zh:'包、裹',level:'中級'},
+    wreck:{zh:'毀壞、殘骸',level:'中級'},wrong:{zh:'錯誤的',level:'初級'},yawn:{zh:'打哈欠',level:'中級'},
+    yell:{zh:'喊叫',level:'中級'},young:{zh:'年輕的',level:'初級'},youth:{zh:'青年',level:'初級'},
+    zone:{zh:'地區、區域',level:'中級'}
+  };
+
+  // ==================== 核心狀態與輔助函式 ====================
+  const STORAGE_KEY = 'gept_intermediate_v1';
+  const EMAIL_KEY = 'gept_intermediate_bound_email';
+  const NAME_KEY = 'gept_intermediate_student_name';
+  // 將您在 Google Apps Script 部署的「網頁應用程式網址」貼在下方引號內即可啟用跨裝置雲端同步
+  const CLOUD_API_URL = 'https://script.google.com/macros/s/AKfycbzoxY8wIScwDCcWBTWF7KFTQ3M0wa4DNhNCmHzkBqPg4br598sOSn6JMOBw7upXREZfSQ/exec';
+
+  let boundEmail = (localStorage.getItem(EMAIL_KEY) || '').trim().toLowerCase();
+  let studentName = (localStorage.getItem(NAME_KEY) || '').trim();
+  let currentUnit = 't_academic';
+  let currentStage = 'vocab';
+  let vocabMode = 'cards';
+  let slowSpeech = false;
+  let activeFolderName = null;
+  let activeBlobUrls = [];
+  let syncTimer = null;
+    { m: 'Month 2', w: 'Week 5–8', title: '社會商業與句型突破', desc: '主題 2「社會與商業」＋ LTTC 分詞構句與片語助動詞' },
+    { m: 'Month 3', w: 'Week 9–12', title: '科技環境與聽讀強化', desc: '主題 3「科技與環境」＋ LTTC 閱讀推理、轉折詞、聽力秘技 1–3' },
+    { m: 'Month 4', w: 'Week 13–16', title: '生活實戰與全真衝刺', desc: '主題 4「生活與行動」＋ LTTC 聽力 4 與聽讀整合 ＋ 免費資源模擬考' }
+  ];
+
+  const DEFAULT_REWARDS = [
+    { id: 'ir1', name: '休息 30 分鐘追劇 / 玩遊戲', coinCost: 40 },
+    { id: 'ir2', name: '喝一杯手搖飲或咖啡', coinCost: 80 },
+    { id: 'ir3', name: '週末吃一頓喜歡的大餐', coinCost: 150 }
+  ];
+
+  function getActiveStorageKey() {
+    const email = (localStorage.getItem(EMAIL_KEY) || '').trim().toLowerCase();
+    return email ? `${STORAGE_KEY}__${email}` : STORAGE_KEY;
+  }
+
+  function defaultState() {
+    return {
+      studentName: '',
+      coins: 0,
+      streak: 1,
+      learned: {},
+      learnedWords: [],
+      wordbook: [],
+      mistakes: [],
+      rewards: DEFAULT_REWARDS.map(r => ({ ...r })),
+      libQueue: { current: null, next: null },
+      libraryRewarded: {}
+    };
+  }
+
+  function loadState(customKey = null) {
+    try {
+      const raw = localStorage.getItem(customKey || getActiveStorageKey());
+      if (raw) {
+        const p = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...p,
+          coins: typeof p.coins === 'number' ? p.coins : 0,
+          learned: p.learned || {},
+          learnedWords: Array.isArray(p.learnedWords) ? p.learnedWords : [],
+          wordbook: Array.isArray(p.wordbook) ? p.wordbook : [],
+          mistakes: Array.isArray(p.mistakes) ? p.mistakes : [],
+          rewards: Array.isArray(p.rewards) ? p.rewards : DEFAULT_REWARDS.map(r => ({ ...r })),
+          libQueue: p.libQueue || { current: null, next: null },
+          libraryRewarded: p.libraryRewarded || {}
+        };
+      }
+    } catch (e) {}
+    return defaultState();
+  }
+
+  let state = loadState();
+
+  async function syncToCloud() {
+    if (!CLOUD_API_URL || !boundEmail) return;
+    try {
+      await fetch(CLOUD_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ email: boundEmail, name: studentName, coins: state.coins || 0, state })
+      });
+    } catch (e) {}
+  }
+
+  async function loadFromCloud(email) {
+    if (!CLOUD_API_URL || !email) return null;
+    try {
+      const res = await fetch(`${CLOUD_API_URL}?email=${encodeURIComponent(email)}`);
+      const data = await res.json();
+      if (data && data.ok && data.found && data.state) {
+        return { name: data.name || '', state: JSON.parse(data.state) };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(getActiveStorageKey(), JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+    updateHeader();
+    if (CLOUD_API_URL && boundEmail) {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(syncToCloud, 800);
+    }
+  }
+
+  function switchTab(tab) {
+    stopSpeech();
+    ['home', 'library', 'plan', 'resources', 'rewards', 'backup'].forEach(id => {
+      const el = document.getElementById(`tab-${id}`);
+      if (el) el.classList.toggle('hidden', id !== tab);
+    });
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      const isAct = btn.dataset.tab === tab;
+      btn.className = `nav-btn px-5 py-2.5 rounded-2xl font-bold text-sm btn-candy ${isAct ? 'bg-indigo-600 text-white' : 'bg-white text-indigo-700'}`;
+    });
+    document.querySelectorAll('.nav-m-btn').forEach(btn => {
+      const isAct = btn.dataset.tab === tab;
+      btn.className = `nav-m-btn flex flex-col items-center px-2 py-1 font-bold text-[11px] ${isAct ? 'text-indigo-600' : 'text-slate-500'}`;
+    });
+    if (tab === 'home') renderHomeLibraryCard();
+    if (tab === 'library') renderLibrary();
+    if (tab === 'plan') renderPlan();
+    if (tab === 'rewards') renderRewards();
+  }
+
+  function renderUnitTabs() {
+    const wrap = document.getElementById('unit-tabs');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    Object.keys(INTERMEDIATE_UNITS).forEach(key => {
+      const u = INTERMEDIATE_UNITS[key];
+      const isAct = key === currentUnit;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `shrink-0 px-4 py-2 rounded-2xl font-bold text-xs sm:text-sm btn-candy border-2 ${isAct ? 'bg-gradient-to-r from-indigo-500 to-blue-500 text-white border-white shadow-md' : 'bg-white text-indigo-700 border-indigo-100'}`;
+      btn.textContent = u.label;
+      btn.addEventListener('click', () => {
+        currentUnit = key;
+        renderUnitTabs();
+        renderStage();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderStage() {
+    stopSpeech();
+    const u = INTERMEDIATE_UNITS[currentUnit] || INTERMEDIATE_UNITS.t_academic;
+    document.getElementById('current-unit-title').textContent = u.title;
+    document.getElementById('current-unit-subtitle').textContent = u.subtitle;
+    document.querySelectorAll('.stage-btn').forEach(b => b.classList.toggle('stage-active', b.dataset.stage === currentStage));
+    updateHeader();
+
+    const box = document.getElementById('stage-content');
+    if (!box) return;
+    box.innerHTML = '';
+    if (!state.learned) state.learned = {};
+    if (!Array.isArray(state.learned[currentUnit])) state.learned[currentUnit] = [];
+    const doneArr = state.learned[currentUnit];
+
+    if (currentStage === 'vocab') {
+      const modeRow = document.createElement('div');
+      modeRow.className = 'flex flex-wrap gap-2 mb-4';
+      [
+        { id: 'cards', label: `🃏 翻翻卡 (${doneArr.length}/${u.vocab.length})`, cls: 'bg-indigo-600 text-white' },
+        { id: 'quiz', label: '📝 單字測驗', cls: 'bg-emerald-500 text-white' },
+        { id: 'spell', label: '✍️ 拼字挑戰', cls: 'bg-blue-500 text-white' }
+      ].forEach(m => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `px-3.5 py-1.5 rounded-full text-xs font-bold btn-candy ${vocabMode === m.id ? m.cls : 'bg-slate-100 text-slate-600'}`;
+        b.textContent = m.label;
+        b.addEventListener('click', () => { vocabMode = m.id; renderStage(); });
+        modeRow.appendChild(b);
+      });
+      box.appendChild(modeRow);
+
+      if (vocabMode === 'cards') {
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3';
+        u.vocab.forEach(w => {
+          const isDone = doneArr.includes(w.en);
+          const wrap = document.createElement('div');
+          wrap.className = 'flip-wrap h-28 cursor-pointer';
+          wrap.innerHTML = `
+            <div class="flip-inner">
+              <div class="flip-front rounded-2xl bg-gradient-to-br from-indigo-50 to-blue-50 border-2 ${isDone ? 'border-emerald-300' : 'border-indigo-200'} p-3 flex flex-col items-center justify-center">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-cute font-bold text-lg text-indigo-900">${w.en}</span>
+                  ${w.lv ? `<span class="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-white text-indigo-600">${w.lv}</span>` : ''}
+                </div>
+                <div class="text-[11px] text-slate-500 font-bold mt-0.5">${w.pos || ''}</div>
+                <button type="button" class="btn-say mt-1.5 px-3 py-0.5 rounded-full bg-white text-indigo-600 text-[11px] font-bold border border-indigo-100">🔊 發音</button>
+              </div>
+              <div class="flip-back rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-200 p-3 flex flex-col items-center justify-center text-center">
+                <div class="font-black text-base text-emerald-800">${w.zh}</div>
+                <div class="text-[11px] text-slate-500 mt-1">${w.en}</div>
+              </div>
+            </div>`;
+          wrap.addEventListener('click', e => {
+            if (e.target.closest('button')) return;
+            wrap.querySelector('.flip-inner').classList.toggle('is-flipped');
+            if (!doneArr.includes(w.en)) {
+              doneArr.push(w.en);
+              state.coins += 1;
+              saveState();
+            }
+          });
+          wrap.querySelector('.btn-say').addEventListener('click', e => { e.stopPropagation(); speak(w.en); });
+          grid.appendChild(wrap);
+        });
+        box.appendChild(grid);
+      } else if (vocabMode === 'quiz') {
+        u.vocab.forEach((w, i) => {
+          const others = u.vocab.filter(x => x.en !== w.en).sort(() => 0.5 - Math.random()).slice(0, 3);
+          const opts = [w.zh, ...others.map(o => o.zh)].sort(() => 0.5 - Math.random());
+          const card = document.createElement('div');
+          card.className = 'mb-3 p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200';
+          card.innerHTML = `<div class="flex justify-between items-center mb-2"><span class="font-bold text-sm text-emerald-900">${i + 1}. <span class="font-cute text-base text-indigo-900">${w.en}</span> 的意思是？</span><button type="button" class="play-w px-3 py-1 rounded-full bg-emerald-500 text-white text-xs font-bold btn-candy">🔊 發音</button></div><div class="opts flex flex-wrap gap-2"></div><div class="fb text-xs font-bold mt-2 hidden"></div>`;
+          card.querySelector('.play-w').addEventListener('click', () => speak(w.en));
+          const optsEl = card.querySelector('.opts'), fb = card.querySelector('.fb');
+          opts.forEach(o => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'px-3.5 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs sm:text-sm font-bold btn-candy';
+            b.textContent = o;
+            b.addEventListener('click', () => {
+              fb.classList.remove('hidden');
+              if (o === w.zh) {
+                state.coins += 1; saveState();
+                fb.textContent = '🎉 答對了！+1 🪙'; fb.className = 'fb text-xs font-bold mt-2 text-emerald-600';
+              } else {
+            row.innerHTML = `
+              <div class="flex flex-wrap justify-between items-center gap-2">
+                <span class="text-xs font-bold text-pink-800 truncate">📄 ${f.name}</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" class="btn-scan-pdf px-2.5 py-1 rounded-lg bg-gradient-to-r from-indigo-500 to-pink-500 text-white text-[11px] font-bold btn-candy">🔍 辨識英檢單字</button>
+                  <a href="${url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-white text-pink-600 text-[11px] font-bold border border-pink-200">新視窗開啟</a>
+                  <a href="${url}" download="${f.name}" class="px-2.5 py-1 rounded-lg bg-pink-50 text-pink-700 text-[11px] font-bold border border-pink-200">下載</a>
+                  <button type="button" class="d text-xs text-rose-500 px-1">🗑️</button>
+                </div>
+              </div>
+              <div class="pdf-viewer-box space-y-2">
+                <div class="flex items-center justify-between gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-indigo-100 text-xs font-bold text-slate-700">
+                  <button type="button" class="pdf-prev px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 disabled:opacity-40">◀ 上一頁</button>
+                  <span class="pdf-page-info">載入 PDF 中...</span>
+                  <button type="button" class="pdf-next px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-indigo-50 disabled:opacity-40">下一頁 ▶</button>
+                </div>
+                <div class="w-full overflow-x-auto rounded-xl border border-indigo-100 bg-slate-100 flex justify-center p-2">
+                  <canvas class="pdf-canvas max-w-full h-auto shadow-sm bg-white rounded-lg"></canvas>
+                </div>
+              </div>`;
+            row.querySelector('.btn-scan-pdf').addEventListener('click', () => scanPdfForGeptVocab(f, folderName));
+            pEl.appendChild(row);
+
+            // 使用 PDF.js 直接將 PDF 畫在 <canvas> 上，避開 iFrame 封鎖哭臉圖示
+            (async () => {
+              const pageInfo = row.querySelector('.pdf-page-info');
+              const prevBtn = row.querySelector('.pdf-prev');
+              const nextBtn = row.querySelector('.pdf-next');
+              const canvas = row.querySelector('.pdf-canvas');
+              const ctx = canvas.getContext('2d');
+              try {
+                if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js 尚未載入');
+                pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                const ab = await f.blob.arrayBuffer();
+                const pdfDoc = await pdfjsLib.getDocument({ data: ab }).promise;
+                let pageNum = 1;
+                const renderPage = async (num) => {
+                  const page = await pdfDoc.getPage(num);
+                  const viewport = page.getViewport({ scale: 1.4 });
+                  canvas.height = viewport.height;
+                  canvas.width = viewport.width;
+                  await page.render({ canvasContext: ctx, viewport }).promise;
+                  pageInfo.textContent = `第 ${num} / ${pdfDoc.numPages} 頁`;
+                  prevBtn.disabled = num <= 1;
+                  nextBtn.disabled = num >= pdfDoc.numPages;
+                };
+                prevBtn.addEventListener('click', () => { if (pageNum > 1) { pageNum--; renderPage(pageNum); } });
+                nextBtn.addEventListener('click', () => { if (pageNum < pdfDoc.numPages) { pageNum++; renderPage(pageNum); } });
+                await renderPage(pageNum);
+              } catch (err) {
+                pageInfo.textContent = '⚠️ 預覽載入失敗，請點右上角「新視窗開啟」或「下載」';
+                prevBtn.disabled = true;
+                nextBtn.disabled = true;
+              }
+            })();
+          }
+            });
+            optsEl.appendChild(b);
+          });
+          box.appendChild(card);
+        });
+      } else {
+        u.vocab.forEach(w => {
+          const card = document.createElement('div');
+          card.className = 'mb-3 p-4 rounded-2xl bg-blue-50/70 border border-blue-200';
+          card.innerHTML = `<div class="flex justify-between items-center mb-2"><span class="font-bold text-sm text-blue-900">${w.zh}（${w.en.length} 個字母）</span><button type="button" class="play-w px-3 py-1 rounded-full bg-blue-500 text-white text-xs font-bold btn-candy">🔊 聽提示</button></div><div class="flex gap-2"><input type="text" placeholder="輸入英文單字..." class="sp-in flex-1 px-3 py-1.5 rounded-xl border-2 border-blue-200 bg-white text-sm font-bold outline-none"><button type="button" class="sp-btn px-4 py-1.5 rounded-xl bg-indigo-500 text-white text-xs font-bold btn-candy">送出</button></div><div class="fb text-xs font-bold mt-2 hidden"></div>`;
+          card.querySelector('.play-w').addEventListener('click', () => speak(w.en));
+          const inp = card.querySelector('.sp-in'), fb = card.querySelector('.fb');
+          card.querySelector('.sp-btn').addEventListener('click', () => {
+            const val = inp.value.trim().toLowerCase();
+            if (!val) return;
+            fb.classList.remove('hidden');
+            if (val === w.en.toLowerCase()) {
+              state.coins += 1; saveState();
+              fb.textContent = `🎉 拼對了！「${w.en}」 +1 🪙`; fb.className = 'fb text-xs font-bold mt-2 text-emerald-600';
+            } else {
+              fb.textContent = `再試一次！開頭字母是 "${w.en[0]}"`; fb.className = 'fb text-xs font-bold mt-2 text-rose-500';
+            }
+          });
+          box.appendChild(card);
+        });
+      }
+    } else if (currentStage === 'grammar') {
+      box.innerHTML = `<h4 class="font-black text-indigo-800 mb-3">✍️ 中級文法與句型挑戰</h4>`;
+      (u.grammar || []).forEach((g, i) => {
+        const card = document.createElement('div');
+        card.className = 'mb-3 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200';
+        card.innerHTML = `<div class="font-bold text-sm text-indigo-900 mb-2">${i + 1}. ${g.q}</div><div class="opts flex flex-wrap gap-2"></div><div class="fb text-xs font-bold mt-2 hidden"></div>`;
+        const optsEl = card.querySelector('.opts'), fb = card.querySelector('.fb');
+        g.options.forEach(o => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'px-4 py-1.5 rounded-xl bg-white border border-indigo-200 text-sm font-bold btn-candy';
+          b.textContent = o;
+          b.addEventListener('click', () => {
+            fb.classList.remove('hidden');
+            if (o === g.ans) {
+              state.coins += 1; saveState();
+              fb.textContent = `🎉 答對了！+1 🪙（${g.hint}）`; fb.className = 'fb text-xs font-bold mt-2 text-emerald-600';
+            } else {
+              fb.textContent = `再試一次！提示：${g.hint}`; fb.className = 'fb text-xs font-bold mt-2 text-rose-500';
+            }
+          });
+          optsEl.appendChild(b);
+        });
+        box.appendChild(card);
+      });
+    } else if (currentStage === 'reading') {
+      box.innerHTML = `
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+          <h4 class="font-black text-emerald-800">📰 ${u.readingTitle || '中級閱讀挑戰'}</h4>
+          <div class="flex flex-wrap gap-1.5">
+            <a href="https://linguapress.com/intermediate/" target="_blank" rel="noopener" class="px-3 py-1 rounded-full bg-teal-100 text-teal-700 text-xs font-bold">Linguapress 中級閱讀 ↗</a>
+            <a href="https://test-english.com/reading/b1/" target="_blank" rel="noopener" class="px-3 py-1 rounded-full bg-cyan-100 text-cyan-700 text-xs font-bold">Test-English B1 閱讀 ↗</a>
+            <button type="button" id="btn-read-st" class="px-3.5 py-1 rounded-full bg-emerald-500 text-white text-xs font-bold btn-candy">🔊 朗讀文章</button>
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-sm font-medium text-slate-700 leading-relaxed mb-4">${u.story || ''}</div>`;
+      const rs = box.querySelector('#btn-read-st');
+      if (rs) rs.addEventListener('click', () => speak(u.story || ''));
+      (u.questions || []).forEach((rq, i) => {
+        const card = document.createElement('div');
+        card.className = 'mb-3 p-4 rounded-2xl bg-white border border-emerald-100';
+        card.innerHTML = `<div class="font-bold text-sm mb-2">${i + 1}. ${rq.q}</div><div class="opts flex flex-wrap gap-2"></div><div class="fb text-xs font-bold mt-2 hidden"></div>`;
+        const optsEl = card.querySelector('.opts'), fb = card.querySelector('.fb');
+        rq.options.forEach(o => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'px-4 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm font-bold btn-candy';
+          b.textContent = o;
+          b.addEventListener('click', () => {
+            fb.classList.remove('hidden');
+            if (o === rq.ans) {
+              state.coins += 2; saveState();
+              fb.textContent = '🎉 答對了！+2 🪙'; fb.className = 'fb text-xs font-bold mt-2 text-emerald-600';
+            } else {
+              fb.textContent = '再讀一次文章找關鍵字喔！'; fb.className = 'fb text-xs font-bold mt-2 text-rose-500';
+            }
+          });
+          optsEl.appendChild(b);
+        });
+        box.appendChild(card);
+      });
+    } else if (currentStage === 'listening') {
+      box.innerHTML = `
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+          <h4 class="font-black text-cyan-800">🎧 中級聽力挑戰</h4>
+          <div class="flex flex-wrap gap-1.5">
+            <a href="https://test-english.com/listening/b1/" target="_blank" rel="noopener" class="px-3 py-1 rounded-full bg-cyan-100 text-cyan-700 text-xs font-bold">Test-English B1 聽力 ↗</a>
+            <a href="https://linguapress.com/intermediate/" target="_blank" rel="noopener" class="px-3 py-1 rounded-full bg-teal-100 text-teal-700 text-xs font-bold">Linguapress 音檔閱讀 ↗</a>
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-cyan-50/70 border border-cyan-200 space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="btn-ls-play" class="px-4 py-2 rounded-full bg-cyan-600 text-white text-xs font-bold btn-candy">🔊 播放聽力短文</button>
+            <button type="button" id="btn-ls-toggle" class="px-3.5 py-2 rounded-full bg-white text-cyan-700 border border-cyan-200 text-xs font-bold btn-candy">👀 看逐字稿</button>
+          </div>
+          <div id="ls-script" class="hidden p-3 rounded-xl bg-white border border-cyan-100 text-xs font-medium text-slate-700 leading-relaxed">${u.story || ''}</div>
+        </div>`;
+      box.querySelector('#btn-ls-play').addEventListener('click', () => speak(u.story || ''));
+      box.querySelector('#btn-ls-toggle').addEventListener('click', () => box.querySelector('#ls-script').classList.toggle('hidden'));
+    } else {
+      box.innerHTML = `<h4 class="font-black text-amber-800 mb-3">👾 錯題小怪獸復仇區</h4>`;
+      if (!state.mistakes || state.mistakes.length === 0) {
+        box.innerHTML += `<div class="text-center py-8 rounded-2xl bg-emerald-50 border border-emerald-200 font-black text-emerald-700">🎉 目前 0 隻錯題小怪獸！</div>`;
+      } else {
+        state.mistakes.forEach((m, idx) => {
+          const card = document.createElement('div');
+          card.className = 'mb-3 p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2';
+          card.innerHTML = `<div><div class="font-bold text-sm text-amber-900">👾 ${m.q}</div><div class="text-xs font-bold text-amber-700">答案：${m.ans}</div></div><button type="button" class="df px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-bold btn-candy">✅ 我學會了 (+1🪙)</button>`;
+          card.querySelector('.df').addEventListener('click', () => {
+            state.mistakes.splice(idx, 1);
+            state.coins += 1;
+            saveState();
+            renderStage();
+          });
+          box.appendChild(card);
+        });
+      }
+    }
+  }
+
+  function renderPlan() {
+    const grid = document.getElementById('plan-grid');
+    if (!grid) return;
+    grid.innerHTML = PLAN_16_WEEKS.map(p => `
+      <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-white border-2 border-indigo-100">
+        <div class="text-xs font-black text-indigo-600">${p.m}・${p.w}</div>
+        <div class="font-black text-slate-800 mt-1">${p.title}</div>
+        <p class="text-xs text-slate-600 mt-1 leading-relaxed">${p.desc}</p>
+      </div>`).join('');
+  }
+
+  function renderRewards() {
+    updateHeader();
+    const list = document.getElementById('reward-list');
+    if (!list) return;
+    list.innerHTML = '';
+    (state.rewards || DEFAULT_REWARDS).forEach(item => {
+      const can = state.coins >= item.coinCost;
+      const card = document.createElement('div');
+      card.className = 'flex items-center justify-between gap-3 px-5 py-4 rounded-2xl bg-slate-50/70 border border-slate-200';
+      card.innerHTML = `<div><div class="font-black text-slate-800">${item.name}</div><div class="text-amber-600 font-bold text-sm">🪙 ${item.coinCost} 金幣</div></div><button type="button" class="btn-redeem px-5 py-2 rounded-full ${can ? 'bg-indigo-600 text-white' : 'bg-slate-200 text-slate-400'} font-bold text-sm btn-candy">兌換</button>`;
+      card.querySelector('.btn-redeem').addEventListener('click', () => {
+        if (!can) return showToast('金幣不足喔！', '🪙');
+        state.coins -= item.coinCost;
+        saveState();
+        showToast(`已兌換「${item.name}」！`, '🎁');
+        renderRewards();
+      });
+      list.appendChild(card);
+    });
+  }
+
+  function renderWordbook() {
+    ensureLibQueueState();
+    const listEl = document.getElementById('wordbook-list');
+    const countEl = document.getElementById('wordbook-count');
+    if (!listEl || !countEl) return;
+    countEl.textContent = `${state.wordbook.length} 個單字`;
+    if (state.wordbook.length === 0) {
+      listEl.innerHTML = `<div class="sm:col-span-2 text-center py-4 text-xs font-bold text-rose-400">目前單字書還是空的！打開 PDF 課外書並點擊「🔍 辨識英檢單字」即可匯入。</div>`;
+      return;
+    }
+    listEl.innerHTML = '';
+    state.wordbook.forEach((v, idx) => {
+      const card = document.createElement('div');
+      card.className = 'p-3 rounded-xl bg-white border border-rose-100 flex items-center justify-between gap-2 shadow-sm';
+      card.innerHTML = `<div><div class="font-cute font-bold text-base text-indigo-900">${v.en}</div><div class="text-xs font-bold text-rose-600">${v.zh}</div></div><div class="flex gap-1"><button type="button" class="wb-say px-2 py-1 rounded-lg bg-indigo-50 text-indigo-600 text-[11px] font-bold">🔊</button><button type="button" class="wb-del px-2 py-1 rounded-lg bg-slate-50 text-slate-400 text-[11px]">🗑️</button></div>`;
+      card.querySelector('.wb-say').addEventListener('click', () => speak(v.en));
+      card.querySelector('.wb-del').addEventListener('click', () => {
+        state.wordbook.splice(idx, 1);
+        saveState();
+        renderWordbook();
+        renderHomeLibraryCard();
+      });
+      listEl.appendChild(card);
+    });
+  }
+
+  const LIB_DB_NAME = 'gept_intermediate_lib_db';
+  const LIB_STORE_NAME = 'files';
+
+  function openLibDb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open(LIB_DB_NAME, 1);
+      r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(LIB_STORE_NAME)) r.result.createObjectStore(LIB_STORE_NAME, { keyPath: 'id' }); };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async function saveLibFile(rec) { const db = await openLibDb(); return new Promise((res, rej) => { const tx = db.transaction(LIB_STORE_NAME, 'readwrite'); tx.objectStore(LIB_STORE_NAME).put(rec); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+  async function getAllLibFiles() { const db = await openLibDb(); return new Promise((res, rej) => { const tx = db.transaction(LIB_STORE_NAME, 'readonly'); const rq = tx.objectStore(LIB_STORE_NAME).getAll(); rq.onsuccess = () => res(rq.result || []); rq.onerror = () => rej(rq.error); }); }
+  async function deleteLibFile(id) { const db = await openLibDb(); return new Promise((res, rej) => { const tx = db.transaction(LIB_STORE_NAME, 'readwrite'); tx.objectStore(LIB_STORE_NAME).delete(id); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); }
+
+  function detectFolderName(fileName) {
+    let base = String(fileName || '').replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').replace(/\b(chapter|ch|track|part|vol|book|cd)\s*\d+\b/gi, '').replace(/^\d+\s*/, '').replace(/\s+/g, ' ').trim();
+    return base || '未分類課外書';
+  }
+
+  function revokeActiveBlobUrls() {
+    activeBlobUrls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+    activeBlobUrls = [];
+  }
+
+  async function deleteEntireFolder(folderName) {
+    ensureLibQueueState();
+    try {
+      const files = await getAllLibFiles();
+      for (const f of files) {
+        if (f.folder === folderName) await deleteLibFile(f.id);
+      }
+    } catch (e) {}
+    if (state.libQueue.current === folderName) {
+      state.libQueue.current = state.libQueue.next || null;
+      state.libQueue.next = null;
+    } else if (state.libQueue.next === folderName) {
+      state.libQueue.next = null;
+    }
+    saveState();
+    showToast(`已刪除書櫃「${folderName}」`, '🗑️');
+    renderLibrary();
+    renderHomeLibraryCard();
+  }
+
+  function getGeptDict() {
+    const dict = { ...GEPT_PDF_DICT };
+    Object.values(INTERMEDIATE_UNITS).forEach(u => {
+      (u.vocab || []).forEach(v => {
+        const key = String(v.en || '').trim().toLowerCase();
+        if (key && /^[a-z]+$/.test(key) && !dict[key]) {
+          dict[key] = { zh: v.zh, level: v.lv || '中級', pos: v.pos || '' };
+        }
+      });
+    });
+    return dict;
+  }
+
+  async function scanPdfForGeptVocab(fileRec, folderName) {
+    const scannerEl = document.getElementById('viewer-gept-scanner');
+    if (!scannerEl) return;
+    scannerEl.innerHTML = `<div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-700 animate-pulse">🔍 正在讀取「${fileRec.name}」的英文內容並比對英檢單字，請稍候...</div>`;
+    try {
+      if (typeof pdfjsLib === 'undefined') throw new Error('PDF.js 尚未載入');
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const ab = await fileRec.blob.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: ab }).promise;
+      let fullText = '';
+      const maxPages = Math.min(pdf.numPages, 60);
+      for (let i = 1; i <= maxPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        fullText += ' ' + content.items.map(it => it.str).join(' ');
+      }
+      renderGeptScanResults(fullText, folderName, scannerEl);
+    } catch (e) {
+      scannerEl.innerHTML = `
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+          <div class="text-xs font-bold text-amber-800">⚠️ 此 PDF 可能是掃描圖片或無法自動抽字。您也可以直接貼上英文段落來辨識單字：</div>
+          <textarea id="manual-gept-text" rows="3" placeholder="貼上任何英文段落..." class="w-full p-2.5 rounded-xl border border-amber-200 bg-white text-xs outline-none"></textarea>
+          <button type="button" id="btn-run-manual-scan" class="px-4 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-bold btn-candy">✨ 立即辨識</button>
+        </div>`;
+      scannerEl.querySelector('#btn-run-manual-scan').addEventListener('click', () => {
+        const txt = scannerEl.querySelector('#manual-gept-text').value;
+        if (txt.trim()) renderGeptScanResults(txt, folderName, scannerEl);
+      });
+    }
+  }
+
+  function renderGeptScanResults(text, folderName, container) {
+    ensureLibQueueState();
+    const dict = getGeptDict();
+    const learnedSet = new Set([
+      ...state.learnedWords.map(w => String(w).toLowerCase()),
+      ...state.wordbook.map(item => String(item.en || '').toLowerCase())
+    ]);
+    const words = (text.toLowerCase().match(/\b[a-z]{3,}\b/g) || []);
+    const unique = [...new Set(words)];
+    const allMatched = unique
+      .filter(w => dict[w])
+      .map(w => ({ en: w, level: dict[w].level, zh: dict[w].zh, pos: dict[w].pos, from: folderName }));
+    const matched = allMatched.filter(w => !learnedSet.has(w.en.toLowerCase()));
+    const skippedCount = allMatched.length - matched.length;
+
+    if (matched.length === 0) {
+      container.innerHTML = `
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+          <div class="text-xs font-bold text-amber-800">${skippedCount > 0 ? `✅ 這份 PDF 比對到的 ${skippedCount} 個單字先前都已經收錄過了！` : '沒有從 PDF 內文比對到內建字庫的單字，請貼上英文段落來辨識：'}</div>
+          <textarea id="manual-gept-text" rows="3" placeholder="貼上英文段落..." class="w-full p-2.5 rounded-xl border border-amber-200 bg-white text-xs outline-none"></textarea>
+          <button type="button" id="btn-run-manual-scan" class="px-4 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-bold btn-candy">✨ 立即辨識</button>
+        </div>`;
+      container.querySelector('#btn-run-manual-scan').addEventListener('click', () => {
+        const txt = container.querySelector('#manual-gept-text').value;
+        if (txt.trim()) renderGeptScanResults(txt, folderName, container);
+      });
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="p-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-rose-50 border-2 border-indigo-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-black text-sm text-indigo-800">✨ 辨識出 ${matched.length} 個新英檢單字${skippedCount > 0 ? `（略過 ${skippedCount} 個已收錄）` : ''}</div>
+          <button type="button" id="btn-add-all-scanned" class="px-3.5 py-1.5 rounded-full bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold btn-candy">＋ 全部匯入我的單字書（自動分7天）</button>
+        </div>
+        <div id="scanned-word-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      </div>`;
+
+    const grid = container.querySelector('#scanned-word-grid');
+    const drawGrid = () => {
+      grid.innerHTML = '';
+      matched.forEach(v => {
+        const inBook = state.wordbook.some(item => item.en.toLowerCase() === v.en.toLowerCase());
+        const card = document.createElement('div');
+        card.className = 'p-2.5 rounded-xl bg-white border border-indigo-100 flex items-center justify-between gap-2';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-cute font-bold text-sm text-indigo-900">${v.en}</span>
+              <span class="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${v.level}</span>
+            </div>
+            <div class="text-xs font-bold text-rose-600">${v.zh}</div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" class="sc-say px-2 py-1 rounded-lg bg-indigo-50 text-indigo-600 text-[11px] font-bold">🔊</button>
+            <button type="button" class="sc-add px-2 py-1 rounded-lg text-[11px] font-bold btn-candy ${inBook ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-600'}">${inBook ? '✓ 已收' : '＋ 收錄'}</button>
+          </div>`;
+        card.querySelector('.sc-say').addEventListener('click', () => speak(v.en));
+        card.querySelector('.sc-add').addEventListener('click', () => {
+          const idx = state.wordbook.findIndex(item => item.en.toLowerCase() === v.en.toLowerCase());
+          if (idx >= 0) state.wordbook.splice(idx, 1);
+          else {
+            state.wordbook.push(v);
+            if (!state.learnedWords.includes(v.en.toLowerCase())) state.learnedWords.push(v.en.toLowerCase());
+          }
+          saveState(); renderWordbook(); drawGrid(); renderHomeLibraryCard();
+        });
+        grid.appendChild(card);
+      });
+    };
+    drawGrid();
+
+    container.querySelector('#btn-add-all-scanned').addEventListener('click', () => {
+      let cnt = 0;
+      matched.forEach(v => {
+        if (!state.wordbook.some(item => item.en.toLowerCase() === v.en.toLowerCase())) {
+          state.wordbook.push(v);
+          cnt++;
+        }
+        if (!state.learnedWords.includes(v.en.toLowerCase())) state.learnedWords.push(v.en.toLowerCase());
+      });
+      saveState(); renderWordbook(); drawGrid(); renderHomeLibraryCard();
+      showToast(cnt > 0 ? `已匯入 ${cnt} 個新單字到單字書，首頁已自動分成七天！` : '這些單字都已經收錄囉！', '📒');
+    });
+  }
+
+  let homeLibDayFilter = 'mon';
+  let homeLibMode = 'cards';
+
+  function renderHomeLibraryCard() {
+    ensureLibQueueState();
+    const badge = document.getElementById('home-lib-badge');
+    const body = document.getElementById('home-lib-body');
+    if (!badge || !body) return;
+    const cur = state.libQueue.current;
+    const nxt = state.libQueue.next;
+    const countSlots = (cur ? 1 : 0) + (nxt ? 1 : 0);
+    badge.textContent = cur ? `當週：${cur.slice(0, 14)} (${countSlots}/2)` : `槽位 ${countSlots}/2`;
+
+    if (!cur) {
+      body.innerHTML = `<div class="p-4 rounded-2xl bg-white/90 border border-dashed border-amber-200 text-center text-xs sm:text-sm font-bold text-amber-700">目前沒有「當週書櫃」。請點右上角「📂 管理書櫃」匯入課外書並設為當週書櫃！</div>`;
+      return;
+    }
+
+    const allWb = Array.isArray(state.wordbook) ? state.wordbook : [];
+    const curWords = allWb.filter(w => w.from && w.from.includes(cur));
+    const totalWords = curWords.length > 0 ? curWords : allWb;
+
+    body.innerHTML = `
+      <div class="p-3.5 rounded-2xl bg-white border border-amber-200 text-xs font-bold text-amber-900 flex flex-wrap justify-between gap-2">
+        <span>📌 當週書櫃：${cur}</span>
+        <span class="text-emerald-700">共 ${totalWords.length} 個單字</span>
+      </div>
+      <div id="home-lib-vocab-section" class="space-y-3"></div>
+      <div id="home-lib-actions" class="flex flex-wrap justify-end gap-2 pt-1"></div>`;
+
+    const vSec = body.querySelector('#home-lib-vocab-section');
+    const modeRow = document.createElement('div');
+    modeRow.className = 'flex flex-wrap gap-2';
+    [
+      { id: 'cards', label: '🃏 翻翻卡', cls: 'bg-pink-400 text-white' },
+      { id: 'listen', label: '🎧 聽音辨字', cls: 'bg-cyan-500 text-white' },
+      { id: 'quiz', label: '📝 單字測驗', cls: 'bg-emerald-500 text-white' },
+      { id: 'spell', label: '🔥 拼字挑戰', cls: 'bg-indigo-500 text-white' },
+      { id: 'audio_quiz', label: '🎙️ 音檔聽力練習', cls: 'bg-violet-600 text-white' }
+    ].forEach(m => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `px-3 py-1 rounded-full text-xs font-bold btn-candy ${homeLibMode === m.id ? m.cls : 'bg-slate-100 text-slate-600'}`;
+      b.textContent = m.label;
+      b.addEventListener('click', () => { homeLibMode = m.id; renderHomeLibraryCard(); });
+      modeRow.appendChild(b);
+    });
+
+    if (homeLibMode === 'audio_quiz') {
+      vSec.appendChild(modeRow);
+      const audioBox = document.createElement('div');
+      audioBox.className = 'p-4 rounded-2xl bg-violet-50/70 border border-violet-200 text-xs font-bold text-violet-700';
+      audioBox.textContent = '⏳ 正在讀取當週書櫃的音檔並生成聽力練習題...';
+      vSec.appendChild(audioBox);
+
+      getAllLibFiles().then(allFiles => {
+        const curAudios = (allFiles || [])
+          .filter(f => f.folder === cur && f.kind === 'audio')
+          .sort((a, b) => a.name.localeCompare(b.name));
+
+        if (curAudios.length === 0) {
+          audioBox.innerHTML = `目前「${cur}」資料夾內還沒有音檔！請到「📚 故事書庫」匯入 MP3/M4A 音檔（或從雲端音檔匯入），這裡就會自動生成聽力練習囉！`;
+          return;
+        }
+
+        audioBox.innerHTML = '';
+        curAudios.forEach((f, idx) => {
+          const url = URL.createObjectURL(f.blob);
+          activeBlobUrls.push(url);
+
+          const card = document.createElement('div');
+          card.className = 'mb-3 p-3.5 rounded-2xl bg-white border border-violet-200 space-y-2.5 shadow-sm';
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-black text-xs sm:text-sm text-violet-900 truncate">🎧 音檔 ${idx + 1}：${f.name}</span>
+              <div class="flex items-center gap-1">
+                <button type="button" data-rate="0.75" class="rate-btn px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">0.75x</button>
+                <button type="button" data-rate="1" class="rate-btn px-2 py-0.5 rounded-full bg-violet-600 text-white text-[10px] font-bold">1x</button>
+                <button type="button" data-rate="1.25" class="rate-btn px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">1.25x</button>
+              </div>
+            </div>
+            <audio controls class="audio-el w-full h-9" src="${url}"></audio>
+            <div class="q-area pt-2 border-t border-dashed border-violet-100 space-y-2"></div>`;
+
+          const audioEl = card.querySelector('.audio-el');
+          card.querySelectorAll('.rate-btn').forEach(rb => {
+            rb.addEventListener('click', () => {
+              audioEl.playbackRate = parseFloat(rb.dataset.rate);
+              card.querySelectorAll('.rate-btn').forEach(x => {
+                x.className = `rate-btn px-2 py-0.5 rounded-full text-[10px] font-bold ${x === rb ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-600'}`;
+              });
+            });
+          });
+
+          const qArea = card.querySelector('.q-area');
+          if (totalWords.length >= 2) {
+            const target = totalWords[idx % totalWords.length];
+            const others = totalWords.filter(x => x.en !== target.en && x.zh !== target.zh).sort(() => 0.5 - Math.random()).slice(0, 3);
+            const opts = [target.zh, ...others.map(o => o.zh)].sort(() => 0.5 - Math.random());
+            qArea.innerHTML = `
+              <div class="text-xs font-bold text-slate-700">🎯 聽力單字配對：這段音檔主題包含關鍵字 <span class="font-cute text-violet-700 text-sm">${target.en}</span>，它的意思是？</div>
+              <div class="opts flex flex-wrap gap-1.5"></div>
+              <div class="fb text-xs font-bold hidden"></div>`;
+            const optsEl = qArea.querySelector('.opts'), fb = qArea.querySelector('.fb');
+            opts.forEach(o => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'px-3 py-1 rounded-xl bg-violet-50 border border-violet-200 text-xs font-bold text-violet-900 btn-candy';
+              b.textContent = o;
+              b.addEventListener('click', () => {
+                fb.classList.remove('hidden');
+                if (o === target.zh) {
+                  state.coins += 1; saveState();
+                  fb.textContent = '🎉 答對了！+1 🪙'; fb.className = 'fb text-xs font-bold text-emerald-600';
+                } else {
+                  fb.textContent = `再聽一次看看喔！正確答案是「${target.zh}」`; fb.className = 'fb text-xs font-bold text-rose-500';
+                }
+              });
+              optsEl.appendChild(b);
+            });
+          } else {
+            qArea.innerHTML = `
+              <div class="text-xs font-bold text-slate-700">✍️ 聽完這個音檔後，請寫下一個你聽到的重點單字或心得：</div>
+              <div class="flex gap-2">
+                <input type="text" placeholder="輸入聽到的關鍵字..." class="aq-in flex-1 px-3 py-1.5 rounded-xl border border-violet-200 bg-violet-50/40 text-xs outline-none">
+                <button type="button" class="aq-btn px-3.5 py-1.5 rounded-xl bg-violet-600 text-white text-xs font-bold btn-candy">完成 (+1🪙)</button>
+              </div>
+              <div class="fb text-xs font-bold hidden"></div>`;
+            const inp = qArea.querySelector('.aq-in'), fb = qArea.querySelector('.fb');
+            qArea.querySelector('.aq-btn').addEventListener('click', () => {
+              if (!inp.value.trim()) return showToast('請先輸入聽到的關鍵字喔！', '⚠️');
+              state.coins += 1; saveState();
+              fb.classList.remove('hidden');
+              fb.textContent = `✅ 已完成聽力筆記：「${inp.value.trim()}」 +1 🪙`;
+              fb.className = 'fb text-xs font-bold text-emerald-600';
+              qArea.querySelector('.aq-btn').disabled = true;
+            });
+          }
+          audioBox.appendChild(card);
+        });
+      }).catch(() => {
+        audioBox.textContent = '⚠️ 讀取本機音檔失敗，請重新開啟故事書庫確認。';
+      });
+    } else if (totalWords.length === 0) {
+      vSec.appendChild(modeRow);
+      const hint = document.createElement('div');
+      hint.className = 'p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs font-bold text-amber-800';
+      hint.textContent = `尚未匯入單字！請到「📚 故事書庫」打開《${cur}》並點擊「🔍 辨識英檢單字」匯入我的單字書喔！（也可直接切換到上方「🎙️ 音檔聽力練習」）`;
+      vSec.appendChild(hint);
+    } else {
+      const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+      const dayLabels = { mon: '週一', tue: '週二', wed: '週三', thu: '週四', fri: '週五', sat: '週六', sun: '週日', all: '全部' };
+      const buckets = { mon: [], tue: [], wed: [], thu: [], fri: [], sat: [], sun: [] };
+      totalWords.forEach((w, idx) => { buckets[dayKeys[idx % 7]].push(w); });
+
+      const activeList = homeLibDayFilter === 'all' ? totalWords : (buckets[homeLibDayFilter] || totalWords);
+
+      const dayRow = document.createElement('div');
+      dayRow.className = 'flex flex-wrap gap-1.5';
+      [...dayKeys, 'all'].forEach(dk => {
+        const cnt = dk === 'all' ? totalWords.length : buckets[dk].length;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `px-2.5 py-1 rounded-full text-[11px] font-bold btn-candy ${homeLibDayFilter === dk ? 'bg-amber-500 text-white' : 'bg-white text-amber-800 border border-amber-200'}`;
+        b.textContent = `${dayLabels[dk]} (${cnt})`;
+        b.addEventListener('click', () => { homeLibDayFilter = dk; renderHomeLibraryCard(); });
+        dayRow.appendChild(b);
+      });
+      vSec.appendChild(dayRow);
+      vSec.appendChild(modeRow);
+
+      const stage = document.createElement('div');
+      if (homeLibMode === 'cards') {
+        stage.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2';
+        activeList.forEach(w => {
+          const wrap = document.createElement('div');
+          wrap.className = 'flip-wrap h-24 cursor-pointer';
+          wrap.innerHTML = `
+            <div class="flip-inner">
+              <div class="flip-front rounded-xl bg-gradient-to-br from-rose-50 to-amber-50 border-2 border-rose-200 p-2 flex flex-col items-center justify-center text-center">
+                <div class="font-cute font-bold text-base text-indigo-900 truncate w-full">${w.en}</div>
+                <div class="flex items-center gap-1 mt-1">
+                  ${w.level ? `<span class="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${w.level}</span>` : ''}
+                  <button type="button" class="hv-say px-1.5 py-0.5 rounded-md bg-white text-rose-500 text-[10px] font-bold border border-rose-100">🔊</button>
+                </div>
+              </div>
+              <div class="flip-back rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-200 p-2 flex flex-col items-center justify-center text-center">
+                <div class="font-black text-sm text-emerald-800">${w.zh}</div>
+                <div class="text-[10px] text-slate-500 truncate w-full mt-0.5">${w.en}</div>
+              </div>
+            </div>`;
+          wrap.addEventListener('click', e => { if (!e.target.closest('button')) wrap.querySelector('.flip-inner').classList.toggle('is-flipped'); });
+          wrap.querySelector('.hv-say').addEventListener('click', e => { e.stopPropagation(); speak(w.en); });
+          stage.appendChild(wrap);
+        });
+      } else if (homeLibMode === 'listen' || homeLibMode === 'quiz') {
+        stage.className = 'space-y-2.5';
+        activeList.forEach((w, i) => {
+          const others = totalWords.filter(x => x.en !== w.en && x.zh !== w.zh).sort(() => 0.5 - Math.random()).slice(0, 3);
+          const opts = [w.zh, ...others.map(o => o.zh)].sort(() => 0.5 - Math.random());
+          const card = document.createElement('div');
+          card.className = `p-3.5 rounded-2xl border ${homeLibMode === 'listen' ? 'bg-cyan-50/70 border-cyan-100' : 'bg-emerald-50/70 border-emerald-200'}`;
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-bold text-xs sm:text-sm ${homeLibMode === 'listen' ? 'text-cyan-800' : 'text-emerald-800'}">
+                ${homeLibMode === 'listen' ? `聽音辨字第 ${i + 1} 題` : `${i + 1}. <span class="font-cute text-base text-indigo-900">${w.en}</span> 的中文意思是？`}
+              </span>
+              <button type="button" class="btn-play px-3 py-1 rounded-full ${homeLibMode === 'listen' ? 'bg-cyan-500' : 'bg-emerald-500'} text-white text-xs font-bold btn-candy">🔊 ${homeLibMode === 'listen' ? '播放' : '發音'}</button>
+            </div>
+            <div class="opts flex flex-wrap gap-2"></div>
+            <div class="fb text-xs font-bold mt-2 hidden"></div>`;
+          card.querySelector('.btn-play').addEventListener('click', () => speak(w.en));
+          const optsEl = card.querySelector('.opts'), fb = card.querySelector('.fb');
+          opts.forEach(o => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-bold btn-candy';
+            b.textContent = o;
+            b.addEventListener('click', () => {
+              fb.classList.remove('hidden');
+              if (o === w.zh) {
+                b.classList.add('bg-emerald-100', 'border-emerald-400', 'text-emerald-800');
+                state.coins += 1; saveState();
+                fb.textContent = '🎉 答對了！+1 🪙'; fb.className = 'fb text-xs font-bold mt-2 text-emerald-600';
+              } else {
+                b.classList.add('bg-rose-100', 'border-rose-400', 'text-rose-600');
+                fb.textContent = `再試一次喔！正確答案是「${w.zh}」`; fb.className = 'fb text-xs font-bold mt-2 text-rose-500';
+              }
+            });
+            optsEl.appendChild(b);
+          });
+          stage.appendChild(card);
+        });
+      } else {
+        stage.className = 'space-y-2.5';
+        activeList.forEach(w => {
+          const card = document.createElement('div');
+          card.className = 'p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100';
+          card.innerHTML = `
+            <div class="flex justify-between items-center mb-2">
+              <span class="font-bold text-xs sm:text-sm text-indigo-800">${w.zh}（${w.en.length} 個字母）</span>
+              <button type="button" class="btn-play px-3 py-1 rounded-full bg-indigo-500 text-white text-xs font-bold btn-candy">🔊 聽提示</button>
+            </div>
+            <div class="flex gap-2">
+              <input type="text" placeholder="輸入英文單字..." class="sp-in flex-1 px-3 py-1.5 rounded-xl border-2 border-indigo-200 bg-white text-sm font-bold outline-none">
+              <button type="button" class="sp-btn px-4 py-1.5 rounded-xl bg-pink-500 text-white text-xs font-bold btn-candy">送出</button>
+            </div>
+            <div class="fb text-xs font-bold mt-2 hidden"></div>`;
+          card.querySelector('.btn-play').addEventListener('click', () => speak(w.en));
+          const inp = card.querySelector('.sp-in'), fb = card.querySelector('.fb');
+          card.querySelector('.sp-btn').addEventListener('click', () => {
+            const val = inp.value.trim().toLowerCase();
+            if (!val) return;
+            fb.classList.remove('hidden');
+            if (val === w.en.toLowerCase()) {
+              state.coins += 1; saveState();
+              fb.textContent = `🎉 拼對了！「${w.en}」 +1 🪙`; fb.className = 'fb text-xs font-bold mt-2 text-emerald-600';
+            } else {
+              fb.textContent = `再試一次！開頭字母是 "${w.en[0]}"`; fb.className = 'fb text-xs font-bold mt-2 text-rose-500';
+            }
+          });
+          stage.appendChild(card);
+        });
+      }
+      vSec.appendChild(stage);
+    }
+
+    const actions = body.querySelector('#home-lib-actions');
+    const goHomeBtn = document.createElement('button');
+    goHomeBtn.type = 'button';
+    goHomeBtn.className = 'px-3.5 py-1.5 rounded-full bg-pink-100 hover:bg-pink-200 text-pink-600 text-xs font-bold btn-candy';
+    goHomeBtn.textContent = '🏰 回到冒險首頁';
+    goHomeBtn.addEventListener('click', () => { switchTab('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    actions.appendChild(goHomeBtn);
+
+    const goTopBtn = document.createElement('button');
+    goTopBtn.type = 'button';
+    goTopBtn.className = 'px-3.5 py-1.5 rounded-full bg-indigo-100 hover:bg-indigo-200 text-indigo-600 text-xs font-bold btn-candy';
+    goTopBtn.textContent = '⬆️ 回到上方';
+    goTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    actions.appendChild(goTopBtn);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'px-3.5 py-1.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-600 text-xs font-bold btn-candy';
+    delBtn.textContent = '🗑️ 刪除當週書櫃';
+    delBtn.addEventListener('click', () => deleteEntireFolder(cur));
+    actions.appendChild(delBtn);
+  }
+
+  async function renderLibrary() {
+    ensureLibQueueState();
+    renderWordbook();
+    const grid = document.getElementById('library-folders');
+    if (!grid) return;
+    grid.innerHTML = '';
+    let files = [];
+    try { files = await getAllLibFiles(); } catch (e) {}
+    const groups = {};
+    files.forEach(f => { if (!groups[f.folder]) groups[f.folder] = []; groups[f.folder].push(f); });
+    const names = Object.keys(groups).sort();
+    if (names.length === 0) {
+      grid.innerHTML = `<div class="sm:col-span-2 lg:col-span-3 text-center py-6 rounded-2xl bg-indigo-50/70 border-2 border-dashed border-indigo-200 text-xs font-bold text-indigo-700">尚未匯入課外書，請在上方選擇 PDF 或音檔並點擊「✨ 匯入到同一資料夾」！</div>`;
+      return;
+    }
+    names.forEach(folderName => {
+      const list = groups[folderName];
+      const isCur = state.libQueue.current === folderName;
+      const isNxt = state.libQueue.next === folderName;
+      const pdfCount = list.filter(f => f.kind === 'pdf').length;
+      const audioCount = list.filter(f => f.kind === 'audio').length;
+      const card = document.createElement('div');
+      card.className = `p-4 rounded-2xl bg-gradient-to-br from-indigo-50 to-blue-50 border-2 ${isCur ? 'border-amber-500' : 'border-indigo-200'} space-y-2 cursor-pointer hover:border-indigo-400 transition-colors`;
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <span class="font-black text-indigo-900 text-sm truncate">📁 ${folderName}</span>
+          <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-white text-indigo-600 shrink-0">${isCur ? '📌 當週' : isNxt ? '⏭️ 下週' : `PDF ${pdfCount} / 音檔 ${audioCount}`}</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" class="b-open px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-bold">📂 開啟</button>
+          <button type="button" class="b-cur px-2.5 py-1 rounded-lg bg-amber-400 text-white text-[10px] font-bold">設為當週</button>
+          <button type="button" class="b-nxt px-2.5 py-1 rounded-lg bg-sky-400 text-white text-[10px] font-bold">設為下週</button>
+          <button type="button" class="b-del ml-auto px-2.5 py-1 rounded-lg bg-rose-100 text-rose-500 text-[10px] font-bold">🗑️ 刪除</button>
+        </div>`;
+      const openThisFolder = () => {
+        activeFolderName = folderName;
+        revokeActiveBlobUrls();
+        const viewer = document.getElementById('library-viewer');
+        viewer.classList.remove('hidden');
+        document.getElementById('viewer-folder-title').textContent = `📁 ${folderName}`;
+        const doneBtn = document.getElementById('btn-viewer-done');
+        const alreadyDone = state.libraryRewarded && state.libraryRewarded[folderName];
+        doneBtn.textContent = alreadyDone ? '✅ 已領取獎勵' : '✅ 讀完領獎勵 (+2🪙)';
+        doneBtn.disabled = !!alreadyDone;
+        const aEl = document.getElementById('viewer-audio-list');
+        const pEl = document.getElementById('viewer-pdf-list');
+        const sEl = document.getElementById('viewer-gept-scanner');
+        aEl.innerHTML = ''; pEl.innerHTML = '';
+        if (sEl) sEl.innerHTML = '';
+        list.sort((a, b) => a.name.localeCompare(b.name)).forEach(f => {
+          const url = URL.createObjectURL(f.blob);
+          activeBlobUrls.push(url);
+          const row = document.createElement('div');
+          row.className = 'p-3 rounded-2xl bg-white border border-indigo-100 space-y-2';
+          if (f.kind === 'audio') {
+            row.innerHTML = `<div class="flex justify-between items-center"><span class="text-xs font-bold text-cyan-800 truncate">🎧 ${f.name}</span><button type="button" class="d text-xs text-rose-500">🗑️</button></div><audio controls class="w-full h-9" src="${url}"></audio>`;
+            aEl.appendChild(row);
+          } else {
+            row.innerHTML = `<div class="flex flex-wrap justify-between items-center gap-2"><span class="text-xs font-bold text-pink-800 truncate">📄 ${f.name}</span><div class="flex items-center gap-1.5 shrink-0"><button type="button" class="btn-scan-pdf px-2.5 py-1 rounded-lg bg-gradient-to-r from-indigo-500 to-pink-500 text-white text-[11px] font-bold btn-candy">🔍 辨識英檢單字</button><a href="${url}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-white text-pink-600 text-[11px] font-bold border border-pink-200">新視窗開啟</a><a href="${url}" download="${f.name}" class="px-2.5 py-1 rounded-lg bg-pink-50 text-pink-700 text-[11px] font-bold border border-pink-200">下載</a><button type="button" class="d text-xs text-rose-500 px-1">🗑️</button></div></div><iframe src="${url}" class="w-full h-[420px] rounded-xl border border-indigo-100 bg-white"></iframe>`;
+            row.querySelector('.btn-scan-pdf').addEventListener('click', () => scanPdfForGeptVocab(f, folderName));
+            pEl.appendChild(row);
+          }
+          row.querySelector('.d').addEventListener('click', async () => {
+            await deleteLibFile(f.id);
+            showToast(`已刪除「${f.name}」`, '🗑️');
+            renderLibrary();
+          });
+        });
+      };
+      card.querySelector('.b-open').addEventListener('click', e => { e.stopPropagation(); openThisFolder(); });
+      card.querySelector('.b-cur').addEventListener('click', e => {
+        e.stopPropagation();
+        if (state.libQueue.next === folderName) state.libQueue.next = null;
+        state.libQueue.current = folderName;
+        saveState();
+        showToast(`已將「${folderName}」設為當週書櫃！`, '📌');
+        renderLibrary(); renderHomeLibraryCard();
+      });
+      card.querySelector('.b-nxt').addEventListener('click', e => {
+        e.stopPropagation();
+        if (state.libQueue.current === folderName) state.libQueue.current = null;
+        state.libQueue.next = folderName;
+        saveState();
+        showToast(`已將「${folderName}」排入下週書櫃！`, '⏭️');
+        renderLibrary(); renderHomeLibraryCard();
+      });
+      card.querySelector('.b-del').addEventListener('click', e => {
+        e.stopPropagation();
+        deleteEntireFolder(folderName);
+      });
+      card.addEventListener('click', openThisFolder);
+      grid.appendChild(card);
+    });
+  }
+
+  // Events
+  document.querySelectorAll('.nav-btn, .nav-m-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  document.getElementById('btn-home-goto-lib').addEventListener('click', () => switchTab('library'));
+  document.getElementById('btn-toggle-wordbook').addEventListener('click', () => document.getElementById('wordbook-list').classList.toggle('hidden'));
+  document.querySelectorAll('.stage-btn').forEach(b => b.addEventListener('click', () => { currentStage = b.dataset.stage; renderStage(); }));
+  document.getElementById('btn-speed').addEventListener('click', () => {
+    slowSpeech = !slowSpeech;
+    document.getElementById('speed-label').textContent = slowSpeech ? '慢速' : '正常';
+  });
+
+  // Email & Name Bind Events
+  const emailModal = document.getElementById('email-modal');
+  const nameInput = document.getElementById('student-name-input');
+  const emailInput = document.getElementById('email-bind-input');
+  const emailStatus = document.getElementById('email-current-status');
+  const unbindBtn = document.getElementById('btn-unbind-email');
+
+  document.getElementById('btn-open-email').addEventListener('click', () => {
+    nameInput.value = studentName || state.studentName || '';
+    emailInput.value = boundEmail || '';
+    if (boundEmail) {
+      emailStatus.textContent = `✅ 目前已綁定：${studentName ? studentName + '（' + boundEmail + '）' : boundEmail}`;
+      emailStatus.classList.remove('hidden');
+      unbindBtn.classList.remove('hidden');
+    } else {
+      emailStatus.classList.add('hidden');
+      unbindBtn.classList.add('hidden');
+    }
+    emailModal.classList.remove('hidden');
+  });
+  document.getElementById('btn-cancel-email').addEventListener('click', () => emailModal.classList.add('hidden'));
+  document.getElementById('btn-unbind-email').addEventListener('click', () => {
+    localStorage.removeItem(EMAIL_KEY);
+    localStorage.removeItem(NAME_KEY);
+    boundEmail = '';
+    studentName = '';
+    emailModal.classList.add('hidden');
+    updateHeader();
+    showToast('已登出帳號（原本綁定的紀錄仍安全保存）', '📧');
+  });
+  document.getElementById('btn-confirm-email').addEventListener('click', () => {
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim().toLowerCase();
+    if (!name) return showToast('請輸入姓名喔！', '⚠️');
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast('請輸入正確的 Email 格式喔！', '⚠️');
+    const targetKey = `${STORAGE_KEY}__${email}`;
+    const hasExisting = !!localStorage.getItem(targetKey);
+    localStorage.setItem(EMAIL_KEY, email);
+    localStorage.setItem(NAME_KEY, name);
+    boundEmail = email;
+    studentName = name;
+    if (hasExisting) {
+      state = loadState(targetKey);
+      state.studentName = name;
+      showToast(`歡迎回來，${name}！已載入專屬點數與紀錄`, '🎉');
+    } else {
+      state.studentName = name;
+      showToast(`綁定成功！${name} 的點數與學習紀錄已獨立保存`, '✅');
+    }
+    saveState();
+    emailModal.classList.add('hidden');
+    renderUnitTabs();
+    renderStage();
+    renderLibrary();
+  });
+
+  // Library Upload Events
+  // Google 雲端書櫃 API（將您部署好的 Apps Script 網址貼在下方引號中即可直接讀取資料夾：14ThpHRrEVUC8omW08ayuxxegD1Tp5MXw）
+  const CLOUD_DRIVE_API = 'https://script.google.com/macros/s/AKfycbzNqdumNmVWoCjaExuyIAkpTKcA04OGyqFqZLLwo4YDp_nmhPtlJEM3gEFjTfNfB5-PQA/exec';
+  let cachedCloudFiles = null;
+  let currentCloudFilter = 'all';
+  const selectedCloudIds = new Set();
+
+  function updateCloudSelectedSummary() {
+    const sumEl = document.getElementById('cloud-selected-summary');
+    if (!sumEl || !cachedCloudFiles) return;
+    const chosen = cachedCloudFiles.filter(f => selectedCloudIds.has(f.id));
+    if (chosen.length === 0) {
+      sumEl.textContent = '目前尚未勾選任何雲端檔案';
+      return;
+    }
+    const pdfCnt = chosen.filter(f => f.mime === 'application/pdf' || /\.pdf$/i.test(f.name)).length;
+    const audioCnt = chosen.length - pdfCnt;
+    sumEl.textContent = `✅ 已勾選：📄 ${pdfCnt} 個 PDF、🎧 ${audioCnt} 個音檔（將一起匯入同一資料夾）`;
+  }
+
+  function base64ToBlob(b64, mime) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new Blob([bytes], { type: mime || 'application/octet-stream' });
+  }
+
+  function renderCloudFilesList(filterKind = 'all') {
+    currentCloudFilter = filterKind;
+    document.querySelectorAll('.cloud-filter-btn').forEach(b => {
+      const isAct = b.dataset.cfilter === filterKind;
+      b.className = `cloud-filter-btn px-2.5 py-0.5 rounded-full text-[11px] font-bold ${isAct ? 'bg-sky-500 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`;
+    });
+    const listEl = document.getElementById('cloud-files-list');
+    if (!cachedCloudFiles) return;
+    const filtered = cachedCloudFiles.filter(f => {
+      const isPdf = f.mime === 'application/pdf' || /\.pdf$/i.test(f.name);
+      if (filterKind === 'pdf') return isPdf;
+      if (filterKind === 'audio') return !isPdf;
+      return true;
+    });
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="py-3 text-center text-slate-500 font-bold">目前資料夾內沒有符合的 ${filterKind === 'pdf' ? 'PDF' : filterKind === 'audio' ? '音檔' : '檔案'} 喔！</div>`;
+      return;
+    }
+    listEl.innerHTML = '';
+    filtered.sort((a, b) => a.name.localeCompare(b.name)).forEach(f => {
+      const isPdf = f.mime === 'application/pdf' || /\.pdf$/i.test(f.name);
+      const mb = f.size ? ` (${(f.size / 1024 / 1024).toFixed(1)} MB)` : '';
+      const row = document.createElement('label');
+      row.className = 'flex items-center gap-2 p-2 rounded-lg bg-sky-50/70 hover:bg-sky-100 border border-sky-100 cursor-pointer';
+      const checkedAttr = selectedCloudIds.has(f.id) ? 'checked' : '';
+      row.innerHTML = `<input type="checkbox" ${checkedAttr} class="cloud-cb accent-sky-500 w-4 h-4" value="${f.id}"><span class="truncate font-bold text-slate-700">${isPdf ? '📄' : '🎧'} ${f.name}<span class="text-slate-400 font-normal">${mb}</span></span>`;
+      const cb = row.querySelector('.cloud-cb');
+      cb.addEventListener('change', () => {
+        if (cb.checked) selectedCloudIds.add(f.id);
+        else selectedCloudIds.delete(f.id);
+        updateCloudSelectedSummary();
+      });
+      listEl.appendChild(row);
+    });
+    updateCloudSelectedSummary();
+  }
+
+  async function openCloudPanelWithFilter(filterKind) {
+    const panel = document.getElementById('cloud-files-panel');
+    const listEl = document.getElementById('cloud-files-list');
+    panel.classList.remove('hidden');
+    if (!CLOUD_DRIVE_API) {
+      listEl.innerHTML = `<div class="py-3 px-2 text-center space-y-1.5 text-amber-700 font-bold">
+        <div>尚未填入雲端 API 網址（Apps Script）。</div>
+        <div class="text-[11px] font-medium text-slate-500">請將 <code>FOLDER_ID = '14ThpHRrEVUC8omW08ayuxxegD1Tp5MXw'</code> 部署成網頁應用程式後，把網址貼給我即可啟用直接匯入！</div>
+      </div>`;
+      return;
+    }
+    if (cachedCloudFiles) {
+      renderCloudFilesList(filterKind);
+      return;
+    }
+    listEl.innerHTML = `<div class="py-3 text-center text-sky-600 font-bold animate-pulse">☁️ 正在讀取 Google 雲端書櫃檔案清單...</div>`;
+    try {
+      const res = await fetch(`${CLOUD_DRIVE_API}?action=list`);
+      const data = await res.json();
+      if (!data.ok || !Array.isArray(data.files)) throw new Error(data.error || '讀取失敗');
+      cachedCloudFiles = data.files.filter(f =>
+        f.mime === 'application/pdf' ||
+        /\.pdf$/i.test(f.name) ||
+        (f.mime && f.mime.startsWith('audio/')) ||
+        /\.(mp3|m4a|wav|ogg|aac)$/i.test(f.name)
+      );
+      renderCloudFilesList(filterKind);
+    } catch (err) {
+      listEl.innerHTML = `<div class="py-3 px-2 text-center space-y-1.5"><div class="text-rose-500 font-bold">讀取失敗：${err.message || err}</div></div>`;
+    }
+  }
+
+  document.getElementById('btn-cloud-pdf').addEventListener('click', () => openCloudPanelWithFilter('pdf'));
+  document.getElementById('btn-cloud-audio').addEventListener('click', () => openCloudPanelWithFilter('audio'));
+  document.querySelectorAll('.cloud-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => renderCloudFilesList(btn.dataset.cfilter));
+  });
+  document.getElementById('btn-close-cloud-panel').addEventListener('click', () => {
+    document.getElementById('cloud-files-panel').classList.add('hidden');
+  });
+
+  document.getElementById('btn-import-selected-cloud').addEventListener('click', async () => {
+    const chosenFiles = cachedCloudFiles ? cachedCloudFiles.filter(f => selectedCloudIds.has(f.id)) : [];
+    if (chosenFiles.length === 0) return showToast('請先勾選至少一個雲端檔案喔！', '⚠️');
+    const btn = document.getElementById('btn-import-selected-cloud');
+    const confirmBtn = document.getElementById('btn-confirm-import');
+    const sumEl = document.getElementById('cloud-selected-summary');
+    const oldText = btn.textContent;
+    btn.disabled = true;
+    if (confirmBtn) confirmBtn.disabled = true;
+    const ov = document.getElementById('library-folder-override').value.trim();
+    const firstPdf = chosenFiles.find(f => f.mime === 'application/pdf' || /\.pdf$/i.test(f.name));
+    const targetFolder = ov || detectFolderName((firstPdf || chosenFiles[0]).name);
+    let okCount = 0;
+    try {
+      for (let i = 0; i < chosenFiles.length; i++) {
+        const f = chosenFiles[i];
+        const isPdf = f.mime === 'application/pdf' || /\.pdf$/i.test(f.name);
+        btn.textContent = `⏳ 下載中 (${i + 1}/${chosenFiles.length})...`;
+        if (sumEl) sumEl.textContent = `⏳ 正在下載第 ${i + 1}/${chosenFiles.length} 個：${f.name}`;
+        const res = await fetch(`${CLOUD_DRIVE_API}?action=download&id=${encodeURIComponent(f.id)}`);
+        const data = await res.json();
+        if (!data.ok || !data.base64) throw new Error(data.error || `下載 ${f.name} 失敗`);
+        const blob = base64ToBlob(data.base64, data.mime || f.mime);
+        await saveLibFile({
+          id: 'gi_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: data.name || f.name,
+          folder: targetFolder,
+          kind: isPdf ? 'pdf' : 'audio',
+          blob
+        });
+        okCount++;
+      }
+      selectedCloudIds.clear();
+      updateCloudSelectedSummary();
+      ensureLibQueueState();
+      if (!state.libQueue.current) state.libQueue.current = targetFolder;
+      else if (!state.libQueue.next && state.libQueue.current !== targetFolder) state.libQueue.next = targetFolder;
+      saveState();
+      showToast(`🎉 已從雲端成功匯入 ${okCount} 個檔案到同一個資料夾「${targetFolder}」！`, '☁️');
+      document.getElementById('cloud-files-panel').classList.add('hidden');
+      renderLibrary();
+      renderHomeLibraryCard();
+    } catch (err) {
+      showToast(`下載失敗（檔案若過大建議改用「電腦」）：${err.message || ''}`, '⚠️');
+    } finally {
+      btn.disabled = false;
+      if (confirmBtn) confirmBtn.disabled = false;
+      btn.textContent = oldText;
+      updateCloudSelectedSummary();
+    }
+  });
+
+  document.getElementById('btn-toggle-import').addEventListener('click', () => document.getElementById('import-panel').classList.toggle('hidden'));
+  document.getElementById('btn-cancel-import').addEventListener('click', () => document.getElementById('import-panel').classList.add('hidden'));
+  const updateLibPreview = () => {
+    const pdfs = Array.from(document.getElementById('library-pdf-input').files || []);
+    const audios = Array.from(document.getElementById('library-audio-input').files || []);
+    const ov = document.getElementById('library-folder-override').value.trim();
+    const txt = document.getElementById('import-preview-text');
+    if (!pdfs.length && !audios.length) {
+  document.getElementById('btn-confirm-email').addEventListener('click', async () => {
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim().toLowerCase();
+    if (!name) return showToast('請輸入姓名喔！', '⚠️');
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast('請輸入正確的 Email 格式喔！', '⚠️');
+    const targetKey = `${STORAGE_KEY}__${email}`;
+    const hasExisting = !!localStorage.getItem(targetKey);
+    localStorage.setItem(EMAIL_KEY, email);
+    localStorage.setItem(NAME_KEY, name);
+    boundEmail = email;
+    studentName = name;
+
+    if (CLOUD_API_URL) {
+      showToast('正在同步雲端紀錄...', '☁️');
+      const cloudData = await loadFromCloud(email);
+      if (cloudData && cloudData.state) {
+        state = { ...defaultState(), ...cloudData.state, studentName: name };
+        showToast(`歡迎回來，${name}！已從雲端自動同步進度`, '☁️');
+      } else if (hasExisting) {
+        state = loadState(targetKey);
+        state.studentName = name;
+        showToast(`歡迎回來，${name}！已載入專屬紀錄並同步至雲端`, '🎉');
+      } else {
+        state.studentName = name;
+        showToast(`綁定成功！${name} 的點數與學習紀錄已同步至雲端`, '✅');
+      }
+    } else if (hasExisting) {
+      state = loadState(targetKey);
+      state.studentName = name;
+      showToast(`歡迎回來，${name}！已載入專屬點數與紀錄`, '🎉');
+    } else {
+      state.studentName = name;
+      showToast(`綁定成功！${name} 的點數與學習紀錄已獨立保存`, '✅');
+    }
+    saveState();
+    emailModal.classList.add('hidden');
+    renderUnitTabs();
+    renderStage();
+    renderLibrary();
+    renderHomeLibraryCard();
+  });
+  document.getElementById('btn-close-viewer').addEventListener('click', () => {
+    activeFolderName = null;
+    revokeActiveBlobUrls();
+    document.getElementById('library-viewer').classList.add('hidden');
+  });
+  document.getElementById('btn-viewer-done').addEventListener('click', () => {
+    if (!activeFolderName) return;
+    if (!state.libraryRewarded) state.libraryRewarded = {};
+    if (state.libraryRewarded[activeFolderName]) return;
+    state.libraryRewarded[activeFolderName] = true;
+    state.coins += 2;
+    saveState();
+    showToast(`🎉 讀完「${activeFolderName}」獲得 +2 🪙 金幣！`, '✨');
+    renderLibrary();
+  });
+
+  document.getElementById('btn-export-json').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ app: 'GEPT 中級 4 個月冒險樂園', boundEmail, studentName, state }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'gept_intermediate_backup.json'; a.click();
+    showToast('已匯出備份檔 (gept_intermediate_backup.json)！', '📤');
+  });
+  document.getElementById('input-import-json').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const p = JSON.parse(String(r.result));
+        if (p.boundEmail) {
+          boundEmail = String(p.boundEmail).trim().toLowerCase();
+          localStorage.setItem(EMAIL_KEY, boundEmail);
+        }
+        if (p.studentName) {
+          studentName = String(p.studentName).trim();
+          localStorage.setItem(NAME_KEY, studentName);
+        }
+        state = { ...defaultState(), ...(p.state || p) };
+        saveState();
+        renderUnitTabs();
+        renderStage();
+        renderLibrary();
+        showToast('🎉 已成功還原學習紀錄！', '📥');
+      } catch (err) { showToast('備份檔格式錯誤', '⚠️'); }
+    };
+    r.readAsText(f);
+  });
+
+  renderUnitTabs();
+  renderPlan();
+  renderStage();
+  renderHomeLibraryCard();
+  updateHeader();
+});
+</script>
+</body>
+</html>
